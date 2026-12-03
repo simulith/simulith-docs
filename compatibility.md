@@ -347,7 +347,7 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 | Route 53 | `simulith verify route53 --skip-aws` | 3 |
 | ACM | `simulith verify acm --skip-aws` | 3 |
 | CloudFront | `simulith verify cloudfront --skip-aws` | 5 |
-| CloudFormation | `simulith verify cloudformation --skip-aws` | 3 |
+| CloudFormation | `simulith verify cloudformation --skip-aws` | 4 |
 | Cost estimate | `simulith verify cost --skip-aws` | 3 |
 
 No AWS credentials are required for `--skip-aws` services. **`simulith verify cost`** is always Simulith-only (no `--skip-aws` flag). Reports use JSON schema `version: 1` with **`mode: smoke`** (no `compatibilityPercent`). Lambda **invoke** scenario is skipped when `node` is not on PATH. RDS scenarios are skipped when **Docker** is not on PATH.

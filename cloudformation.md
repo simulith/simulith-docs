@@ -150,11 +150,11 @@ Deployment buckets use `AWS::S3::Bucket`. See [`hello-serverless`](examples/serv
 ## Verify
 
 ```bash
-simulith verify cloudformation --skip-aws   # CI smoke (Simulith-only, 3 scenarios)
+simulith verify cloudformation --skip-aws   # CI smoke (Simulith-only, 4 scenarios)
 simulith verify cloudformation              # full parity vs AWS sandbox (P-dev)
 ```
 
-Scenarios: `stack-lifecycle`, `validate-template`, `nested-stack`.
+Scenarios: `stack-lifecycle`, `validate-template`, `nested-stack`, `ec2-launch-template-asg-stack`.
 
 ## Limits
 

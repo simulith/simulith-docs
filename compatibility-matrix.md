@@ -576,7 +576,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | Route 53 | `hosted-zone-record-lifecycle`, `cname-record-upsert`, `delete-empty-hosted-zone` | — |
 | ACM | `certificate-request-describe-list`, `certificate-client-token-idempotency`, `certificate-tags-delete` | — |
 | CloudFront | `oac-create-get`, `distribution-oac-lifecycle`, `distribution-config-update-delete`, `managed-cache-policies`, `distribution-tags` | — |
-| CloudFormation | `stack-lifecycle`, `validate-template`, `nested-stack` | — |
+| CloudFormation | `stack-lifecycle`, `validate-template`, `nested-stack`, `ec2-launch-template-asg-stack` | — |
 | Cost estimate | `get-cost-and-usage`, `api-metering`, `inventory-refresh` | — |
 
 ```bash
