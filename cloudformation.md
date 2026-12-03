@@ -37,7 +37,7 @@ These AWS operations (and most resource types) are **not available** locally. Us
 | `CreateChangeSet` / `ExecuteChangeSet` / `DescribeChangeSet` | No change sets |
 | Nested stacks (deep hierarchy / exports) | Subset — **`AWS::CloudFormation::Stack`** with inline `TemplateBody` / S3 `TemplateURL`; child stack lifecycle; parent delete cascades |
 | Drift detection | Not implemented |
-| `AWS::EC2::*` / `AWS::ECS::*` / `AWS::RDS::*` in templates | Not provisioned |
+| Most `AWS::EC2::*` / `AWS::ECS::*` / `AWS::RDS::*` in templates | Not provisioned — **except** `AWS::EC2::LaunchTemplate` + `AWS::AutoScaling::AutoScalingGroup` |
 | Most of the AWS resource catalog | Only the Serverless-oriented types listed below |
 | CloudFormation-as-a-service / waiters identical to AWS | Sync local lifecycle |
 
@@ -64,6 +64,8 @@ These AWS operations (and most resource types) are **not available** locally. Us
 | `AWS::S3::BucketPolicy` | S3 store (`Bucket` ref, `PolicyDocument` JSON — Serverless deployment bucket policy) |
 | `AWS::Logs::LogGroup` | CloudWatch Logs store |
 | `AWS::DynamoDB::Table` | DynamoDB store (`TableName`, `AttributeDefinitions`, `KeySchema`, `BillingMode`, GSI/LSI subset — same CreateTable bar as API) |
+| `AWS::EC2::LaunchTemplate` | EC2 launch template metadata (`LaunchTemplateName`, `LaunchTemplateData` ImageId/InstanceType/SecurityGroupIds/KeyName/UserData)
+| `AWS::AutoScaling::AutoScalingGroup` | Auto Scaling group + optional scale-out via sidecar when `DesiredCapacity` > 0
 | `AWS::CloudFormation::Stack` | Nested stack — provisions child stack + supported types in child template |
 
 **Intrinsics (subset):** `Ref`, `Fn::GetAtt`, `Fn::Sub`, `Fn::Join`, `Fn::If`, `Fn::Equals`, `Fn::Not`, `Fn::And`, `Fn::Or`, `Condition`. `AWS::NoValue` drops the property. Template `DependsOn` and resource `Condition` are honored. Omitted parameters use the template default when one is set.
