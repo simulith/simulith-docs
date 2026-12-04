@@ -79,7 +79,7 @@ simulith verify vpc --skip-aws          # Simulith-only smoke (5 scenarios)
 simulith verify vpc                     # AWS parity (DescribeVpcs after CreateVpc)
 simulith verify vpc --filter vpc-subnet # subset by scenario name prefix
 
-simulith verify ec2 --skip-aws          # EC2 compute + EBS + ASG + SSM session smoke (6 scenarios)
+simulith verify ec2 --skip-aws          # EC2 compute + EBS + ASG + SSM session smoke (7 scenarios)
 simulith verify ec2                     # DescribeAvailabilityZones + RunInstances parity
 ```
 

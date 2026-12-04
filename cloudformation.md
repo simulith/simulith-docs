@@ -163,6 +163,11 @@ Scenarios: `stack-lifecycle`, `validate-template`, `nested-stack`, `ec2-launch-t
 - Create/update/delete are **synchronous** (`*_COMPLETE` immediately)
 - Update uses **replace-all** (no resource-level diff yet)
 
+## Examples
+
+- **EC2 ASG (CLI):** [`examples/cloudformation/ec2-asg-min/`](examples/cloudformation/ec2-asg-min/README.md) — Launch Template + ASG, `DesiredCapacity` 0
+- Index: [`examples/cloudformation/`](examples/cloudformation/README.md)
+
 ## Related
 
 - Serverless examples: [`examples/serverless/`](examples/serverless/)

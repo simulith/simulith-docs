@@ -155,7 +155,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 | TerminateSession | **Available** | Ends in-memory session |
 | DescribeSessions | **Available** | Active sessions only (not persisted) |
 
-`StreamUrl` points at `ws://127.0.0.1:<SIMULITH_PORT>/v1/ssm/data-channel/<session-id>` — **WebSocket data channel not implemented**; the AWS CLI Session Manager plugin will not attach yet. Use SSH to the sidecar for an interactive shell.
+`StreamUrl` points at `ws://127.0.0.1:<SIMULITH_PORT>/v1/ssm/data-channel/<session-id>?stream=input`. Simulith accepts the WebSocket upgrade and completes the **OpenDataChannel** JSON handshake when `TokenValue` matches `StartSession`. **Full `ssmmessages` streaming** (AWS CLI plugin shell) is **not implemented** yet — use SSH to the sidecar for an interactive shell.
 
 Verify: `simulith verify ec2 --filter ec2-ssm-session-control` (skips when Docker sidecar cannot start).
 

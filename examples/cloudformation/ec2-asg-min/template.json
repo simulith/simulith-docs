@@ -1,0 +1,38 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Simulith green path — Launch Template + Auto Scaling Group (DesiredCapacity 0, no Docker required)",
+  "Resources": {
+    "AppLaunchTemplate": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "Properties": {
+        "LaunchTemplateName": "simulith-cfn-asg-lt",
+        "LaunchTemplateData": {
+          "ImageId": "ami-0123456789abcdef0",
+          "InstanceType": "t3.micro"
+        }
+      }
+    },
+    "AppASG": {
+      "Type": "AWS::AutoScaling::AutoScalingGroup",
+      "DependsOn": "AppLaunchTemplate",
+      "Properties": {
+        "AutoScalingGroupName": "simulith-cfn-asg",
+        "LaunchTemplate": {
+          "LaunchTemplateName": { "Ref": "AppLaunchTemplate" },
+          "Version": "$Default"
+        },
+        "MinSize": "0",
+        "MaxSize": "1",
+        "DesiredCapacity": "0"
+      }
+    }
+  },
+  "Outputs": {
+    "AutoScalingGroupName": {
+      "Value": { "Ref": "AppASG" }
+    },
+    "LaunchTemplateName": {
+      "Value": { "Ref": "AppLaunchTemplate" }
+    }
+  }
+}
