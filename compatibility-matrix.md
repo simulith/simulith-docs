@@ -125,7 +125,7 @@ Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
 | --- | --- | --- | --- |
 | DescribeInstanceInformation | available | yes (`ec2-ssm-session-control` in `simulith verify ec2`) | Running sidecar instances only |
 | GetConnectionStatus | available | yes (`ec2-ssm-session-control`) | |
-| StartSession | available | yes (`ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`) | Local `StreamUrl`; WS handshake; verify ack; plugin shell not yet |
+| StartSession | available | yes (`ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`) | Local `StreamUrl`; WS + `ssmmessages` shell bridge via SSH sidecar; no KMS/port-forward |
 | TerminateSession | available | yes (`ec2-ssm-session-control`) | |
 | DescribeSessions | available | no | In-memory sessions |
 
