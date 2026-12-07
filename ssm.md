@@ -159,7 +159,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 
 **Session Manager plugin (`ssmmessages`)**: when **both** `stream=input` and `stream=output` WebSockets are open for the session, Simulith runs a minimal **Standard_Stream** handshake and bridges keystrokes/output to the EC2 **SSH sidecar** (same credentials as [ebs.md — EC2 SSH sidecar](ebs.md#ec2-ssh-sidecar)). Requires **Docker** sidecar + **session-manager-plugin** / `aws ssm start-session`. **Not supported:** KMS session encryption, port forwarding, SSM documents, resume session.
 
-Verify: `simulith verify ec2 --filter ec2-ssm-session-control` (skips when Docker sidecar cannot start). Dual-stream **`ssmmessages`** handshake smoke: **`ec2-ssm-plugin-streaming`**.
+Verify: `simulith verify ec2 --filter ec2-ssm-session-control` (skips when Docker sidecar cannot start). Dual-stream **`ssmmessages`** handshake smoke: **`ec2-ssm-plugin-streaming`**. **CLI walkthrough:** [`examples/aws-cli/ec2-ssm/`](examples/aws-cli/ec2-ssm/).
 
 ---
 

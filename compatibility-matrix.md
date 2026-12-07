@@ -6,7 +6,7 @@ Public reference for **local API support** vs **`simulith verify` coverage** on 
 
 **Important:** **available** means the operation is implemented in the local runtime (often with documented limits — see the service guide). **Verify** means a curated scenario in [`simulith verify`](compatibility.md) compares Simulith to real AWS (or smoke-only with `--skip-aws`). Shipped locally ≠ verified against AWS.
 
-Last updated: 2026-11-25..
+Last updated: 2026-12-07..
 
 ## Summary
 
@@ -129,7 +129,7 @@ Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
 | TerminateSession | available | yes (`ec2-ssm-session-control`) | |
 | DescribeSessions | available | no | In-memory sessions |
 
-**Not in matrix (gap):** full ParameterFilters, labels, Advanced tier, parameter policies, real AWS KMS, Session Manager data channel / plugin shell, etc.
+**Not in matrix (gap):** full ParameterFilters, labels, Advanced tier, parameter policies, real AWS KMS, Session Manager port forwarding / documents / resume, etc.
 
 ---
 

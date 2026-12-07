@@ -538,6 +538,21 @@ Path-prefix reads in Terraform: copy [`path-data.tf.example`](examples/terraform
 
 **Git Bash:** use `MSYS2_ARG_CONV_EXCL="*"` for CLI verify steps with `/app/...` paths (same as above).
 
+### Session Manager (EC2 sidecar)
+
+Interactive shell on a Simulith EC2 sidecar via **`aws ssm start-session`** (requires [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) and **Docker** on the Simulith host).
+
+**Runnable walkthrough:** [`examples/aws-cli/ec2-ssm/`](examples/aws-cli/ec2-ssm/) — Terraform [`ec2/instance-min`](examples/terraform/ec2/instance-min/) apply → wait managed instance → `start-session`.
+
+```bash
+export INSTANCE_ID="$(terraform -chdir=runtime/examples/terraform/ec2/instance-min output -raw instance_id)"
+cd runtime/examples/aws-cli/ec2-ssm
+./02-wait-ssm-online.sh
+./03-start-session.sh
+```
+
+See [ssm.md — Session Manager (EC2 bridge)](ssm.md#session-manager-ec2-bridge) for limits (no port forwarding, KMS, or SSM documents).
+
 ---
 
 ## Secrets Manager
