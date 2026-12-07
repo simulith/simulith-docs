@@ -12,7 +12,7 @@ Simulith ships **twenty-three** service areas on port **4566**. They do not all 
 | --- | --- | --- |
 | **1 — Runnable** | Requests change **real local state** your app can use (SQLite, subprocess Lambda, Docker sidecar, disk-backed S3, local crypto, SES outbox, …). | App code, workers, integration tests, most Console flows. |
 | **2 — Contract / IaC** | API + persisted **metadata** so **Terraform / CLI / Serverless** apply and destroy without overlays; **no** matching data plane (no packets, no VM, no public DNS). | Unmodified modules, remote state, CI green paths — **demoapp Path C**. |
-| **3 — Engine-faithful (target)** | Sidecar or host process where AWS would run compute, storage, or networking (Postgres today; optional EC2 SSH later — **FW-EC2-020**). | Bastion/EC2 apps, real block storage, resolver at edge — **only when a customer apply is blocked**. |
+| **3 — Engine-faithful (target)** | Sidecar or host process where AWS would run compute, storage, or networking. | Bastion/EC2 apps, real block storage, resolver at edge — phased per service. |
 
 **North star** (`product-vision.md`): same CLI, SDK, and **unmodified IaC** locally and in AWS. Tier **2** is enough for most serverless + RDS stacks. Tier **3** is phased per service, not a big-bang clone of AWS.
 
@@ -21,7 +21,7 @@ Customer goal                    Typical tier needed today
 ─────────────────────────────────────────────────────────
 demoapp infra TF (Path C)      Tier 2 (+ RDS Tier 3 sidecar)
 demoapp app + Serverless       Tier 1 app APIs + Tier 2 VPC metadata
-EC2 bastion / SSH debugging        Tier 3 (not shipped — FW-EC2-020)
+EC2 bastion / SSH / SSM session    Tier 3
 ```
 
 ---
@@ -32,7 +32,7 @@ EC2 bastion / SSH debugging        Tier 3 (not shipped — FW-EC2-020)
 | --- | --- | --- | --- |
 | **DynamoDB** | 1 | `simulith verify dynamodb` · Console **DynamoDB** · [dynamodb.md](dynamodb.md) | Full item/table lifecycle on SQLite. |
 | **SQS** | 1 | `simulith verify sqs` · Console **SQS** | |
-| **SSM** | 1 | `simulith verify ssm` · Console **SSM** | |
+| **SSM** | 1 (+ EC2 sessions **3**) | `simulith verify ssm` · `simulith verify ec2` (`ec2-ssm-*`) · Console **SSM** | Parameter Store on SQLite; **Session Manager** shell to EC2 sidecar via plugin — [ssm.md](ssm.md#session-manager-ec2-bridge) · [`aws-cli/ec2-ssm`](examples/aws-cli/ec2-ssm/) |
 | **S3** | 1 | `simulith verify s3` · Console **S3** | Objects on local disk under runtime state. |
 | **Lambda** | 1 | `simulith verify lambda` · Console invoke | Subprocess/runtime; **VpcConfig** reaches RDS Proxy when wired (). |
 | **API Gateway** | 1 | `simulith verify apigateway` · Console | Includes authorizer subset (demoapp). |
@@ -51,7 +51,7 @@ EC2 bastion / SSH debugging        Tier 3 (not shipped — FW-EC2-020)
 | **ACM** | 2 | `simulith verify acm` | DNS validation metadata — [acm.md](acm.md). |
 | **CloudFront** | 2 | `simulith verify cloudfront` | Distribution/OAC metadata; local CDN patterns in green paths — [cloudfront.md](cloudfront.md). |
 | **CloudFormation** | 1–2 (subset) | `simulith verify cloudformation` · Console | **Serverless v3 resource subset** — not full AWS CFN — [cloudformation.md](cloudformation.md). |
-| **EC2 / EBS** | **3** (SSH) + 2 (EBS) | `simulith verify ec2` · Console **EC2** | **RunInstances** → Docker **SSH sidecar** on `127.0.0.1` (requires Docker) — [ebs.md](ebs.md#ec2-ssh-sidecar). EBS remains metadata-only. |
+| **EC2 / EBS** | **3** (SSH + SSM) + 2 (EBS) | `simulith verify ec2` · Console **EC2** | **RunInstances** → Docker **SSH sidecar** (Docker on PATH); **Session Manager** via `aws ssm start-session` — [ebs.md](ebs.md#ec2-ssh-sidecar). EBS remains metadata-only. |
 | **Cost Explorer** | 1 (local) | `simulith verify cost` · Console **Billing** | Local estimate only — [cost-explorer.md](cost-explorer.md). |
 
 ---
@@ -92,11 +92,11 @@ Prioritized when **customer apply** or **app runtime** blocks — not cosmetic p
 | --- | --- | --- |
 | P0 | Stay on **unmodified IaC** bar |  ✅ ·  |
 | P1 | **Serverless / CFN** depth |  · `cloudformation/` |
-| P1 | **EC2 SSH sidecar** (shipped runtime) | **FW-EC2-020** — Docker + `simulith verify ec2` **`instance-ssh-sidecar`** |
+| P1 | **EC2 SSH + Session Manager** (shipped) | **FW-EC2-020** · –623 · verify + [`aws-cli/ec2-ssm`](examples/aws-cli/ec2-ssm/) |
 | P3 | VPC packet plane (NAT, NACL) | Out of scope unless blocked — [vpc.md](vpc.md) |
 
 Study (internal): `simulith-data-plane-depth-roadmap`.
 
 ---
 
-Last updated: 2026-11-24 (demoapp Path C + twenty-three matrix areas).
+Last updated: 2026-12-07..
