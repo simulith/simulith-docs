@@ -125,7 +125,7 @@ Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
 | --- | --- | --- | --- |
 | DescribeInstanceInformation | available | yes (`ec2-ssm-session-control` in `simulith verify ec2`) | Running sidecar instances only |
 | GetConnectionStatus | available | yes (`ec2-ssm-session-control`) | |
-| StartSession | available | yes (`ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`) | Local `StreamUrl`; WS + `ssmmessages` shell bridge via SSH sidecar; no KMS/port-forward |
+| StartSession | available | yes (`ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`) | Local `StreamUrl`; WS + `ssmmessages` shell bridge via SSH sidecar; no KMS/port-forward |
 | TerminateSession | available | yes (`ec2-ssm-session-control`) | |
 | DescribeSessions | available | no | In-memory sessions |
 
@@ -570,7 +570,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | CloudWatch Dashboards | `put-get-dashboard`, `list-dashboards`, `delete-dashboards` | — |
 | RDS | `db-instance-lifecycle`, `db-proxy-tcp-connect` | — |
 | VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle` | — |
-| EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle` | — |
+| EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle` | — |
 | IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create` | — |
 | KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip` | — |
 | Route 53 | `hosted-zone-record-lifecycle`, `cname-record-upsert`, `delete-empty-hosted-zone` | — |
