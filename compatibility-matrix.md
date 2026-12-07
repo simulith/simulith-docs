@@ -13,7 +13,7 @@ Last updated: 2026-12-07..
 | Metric | Count |
 | --- | --- |
 | Services in matrix | 24 (DynamoDB, SQS, SSM, S3, Lambda, API Gateway, Secrets Manager, Cognito, SES, SNS, EventBridge, CloudWatch Logs, CloudWatch Metrics, VPC, Auto Scaling (EC2 capacity), RDS, IAM, KMS, Route 53, ACM, CloudFront, CloudFormation, EBS, Cost Explorer estimate) |
-| Operations **available** locally | 260 |
+| Operations **available** locally | 261 |
 | Default verify scenarios | DynamoDB 6 (+14 extended), SQS 13, SSM 10, S3 10, Lambda 10, API Gateway 5, Secrets Manager 3, Cognito 5, SES 2, SNS 2, EventBridge 5, CloudWatch Logs 7, CloudWatch Metrics 3, CloudWatch Dashboards 3, RDS 2, VPC 5, IAM 4, KMS 2, Route 53 3, ACM 3, CloudFront 5, CloudFormation 3 |
 | DynamoDB extended verify scenarios | 14 (`--filter extended`) |
 
@@ -457,6 +457,7 @@ Guide: [iam.md](iam.md) · Verify: `simulith verify iam`
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
 | CreateRole / GetRole / UpdateRole / DeleteRole | available | yes |  /  · UpdateRole MaxSessionDuration · ListInstanceProfilesForRole empty stub · DeleteRole conflicts on inline policies |
+| TagRole / ListRoleTags / UntagRole | available | no |  /  — Terraform `aws_iam_role` tags |
 | CreatePolicy / GetPolicy / DeletePolicy | available | yes | Managed policy subset · GetPolicyVersion / ListPolicyVersions stub |
 | AttachRolePolicy / DetachRolePolicy / ListAttachedRolePolicies | available | yes | RDS Proxy role attach |
 | PutRolePolicy / GetRolePolicy / DeleteRolePolicy | available | yes (`role-inline-policy`) | Inline role policies · ListRolePolicies returns stored names |

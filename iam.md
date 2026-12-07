@@ -21,6 +21,7 @@ Compatible with Terraform `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy
 | ListAttachedRolePolicies | For Terraform refresh |
 | ListRoles | PathPrefix, MaxItems, Marker pagination |
 | PutRolePolicy / GetRolePolicy / DeleteRolePolicy | Inline role policies. `GetRolePolicy` returns a URL-encoded `PolicyDocument`. `ListRolePolicies` lists stored names |
+| TagRole / ListRoleTags / UntagRole | Role tags in `iam_role_tags`. Terraform `tags` on `aws_iam_role` |
 
 ## What Simulith does not do
 
