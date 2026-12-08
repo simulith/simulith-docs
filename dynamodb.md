@@ -206,6 +206,7 @@ Panel **DynamoDB** (`/dynamodb`) — table search, **Overview**, **Explore items
 | AttributesToGet (legacy) | **Not supported** — `ValidationException` |
 | IndexName on Query | **Supported** — GSI/LSI from CreateTable metadata; unknown index → `ValidationException` |
 | GSI `IndexStatus` on DescribeTable | **ACTIVE** immediately (Terraform `aws_dynamodb_table` wait) |
+| GSI on `PAY_PER_REQUEST` + Terraform AWS provider **v5.x** | DescribeTable includes `IndexArn` and a **zero** `ProvisionedThroughput` stub on each GSI (real AWS omits throughput). Workaround for [provider#41110](https://github.com/hashicorp/terraform-provider-aws/issues/41110); provider **≥ 6.27.0** fixes flatten — **** / **** |
 | Index projection (KEYS_ONLY / INCLUDE) | Ignored — full item returned (ALL) |
 | Parallel Scan segment assignment | **Supported** — FNV hash of canonical key `% TotalSegments` (may differ from AWS physical partitions) |
 | ReturnValues / ConsumedCapacity | Not returned |
