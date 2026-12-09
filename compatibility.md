@@ -342,7 +342,7 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 | RDS | `simulith verify rds --skip-aws` | 2 |
 | VPC | `simulith verify vpc --skip-aws` | 5 |
 | EC2 compute | `simulith verify ec2 --skip-aws` | 8 |
-| IAM | `simulith verify iam --skip-aws` | 5 |
+| IAM | `simulith verify iam --skip-aws` | 6 |
 | KMS | `simulith verify kms --skip-aws` | 2 |
 | Route 53 | `simulith verify route53 --skip-aws` | 3 |
 | ACM | `simulith verify acm --skip-aws` | 3 |

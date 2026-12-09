@@ -457,7 +457,7 @@ Guide: [iam.md](iam.md) · Verify: `simulith verify iam`
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
 | CreateRole / GetRole / UpdateRole / DeleteRole | available | yes |  /  · UpdateRole MaxSessionDuration · ListInstanceProfilesForRole empty stub · DeleteRole conflicts on inline policies |
-| TagRole / ListRoleTags / UntagRole | available | no |  /  — Terraform `aws_iam_role` tags |
+| TagRole / ListRoleTags / UntagRole | available | yes (`role-tags-lifecycle`) |  /  — Terraform `aws_iam_role` tags; verify  |
 | TagPolicy / ListPolicyTags / UntagPolicy | available | yes (`policy-tags-lifecycle`) |  /  — Terraform `aws_iam_policy` tags; verify  |
 | CreatePolicy / GetPolicy / DeletePolicy | available | yes | Managed policy subset · GetPolicyVersion / ListPolicyVersions stub |
 | AttachRolePolicy / DetachRolePolicy / ListAttachedRolePolicies | available | yes | RDS Proxy role attach |
@@ -573,7 +573,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | RDS | `db-instance-lifecycle`, `db-proxy-tcp-connect` | — |
 | VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle` | — |
 | EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle` | — |
-| IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle` | — |
+| IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle` | — |
 | KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip` | — |
 | Route 53 | `hosted-zone-record-lifecycle`, `cname-record-upsert`, `delete-empty-hosted-zone` | — |
 | ACM | `certificate-request-describe-list`, `certificate-client-token-idempotency`, `certificate-tags-delete` | — |

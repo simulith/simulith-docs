@@ -67,12 +67,12 @@ Panel **`/iam`**: load role by name, inspect trust policy and attached managed p
 ## Verify
 
 ```bash
-simulith verify iam --skip-aws          # Simulith-only smoke (5 scenarios)
+simulith verify iam --skip-aws          # Simulith-only smoke (6 scenarios)
 simulith verify iam                     # AWS parity (roles, policies, ListRoles)
 simulith verify iam --filter rds-proxy  # subset by scenario name prefix
 ```
 
-Scenarios: `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`.
+Scenarios: `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle`.
 
 ## Follow-on surfaces
 
