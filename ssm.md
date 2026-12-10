@@ -153,7 +153,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 | GetConnectionStatus | **Available** | `connected` when sidecar is up |
 | StartSession | **Available** | `Target` = instance id; returns `SessionId`, `TokenValue`, `StreamUrl` |
 | TerminateSession | **Available** | Ends in-memory session |
-| DescribeSessions | **Available** | Active sessions only (not persisted) |
+| DescribeSessions | **Available** | Active sessions only (not persisted); verify **`ec2-ssm-session-control`** |
 
 `StreamUrl` points at `ws://127.0.0.1:<SIMULITH_PORT>/v1/ssm/data-channel/<session-id>?stream=(input|output)`. Simulith accepts the WebSocket upgrade and completes the **OpenDataChannel** JSON handshake when `TokenValue` matches `StartSession`.
 

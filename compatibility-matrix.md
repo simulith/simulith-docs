@@ -127,7 +127,7 @@ Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
 | GetConnectionStatus | available | yes (`ec2-ssm-session-control`) | |
 | StartSession | available | yes (`ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`) | Local `StreamUrl`; WS + `ssmmessages` shell bridge via SSH sidecar; no KMS/port-forward |
 | TerminateSession | available | yes (`ec2-ssm-session-control`) | |
-| DescribeSessions | available | no | In-memory sessions |
+| DescribeSessions | available | yes (`ec2-ssm-session-control` in `simulith verify ec2`) | Active sessions only |
 
 **Not in matrix (gap):** full ParameterFilters, labels, Advanced tier, parameter policies, real AWS KMS, Session Manager port forwarding / documents / resume, etc.
 
