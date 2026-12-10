@@ -74,7 +74,7 @@ provider "aws" {
 ## Verify
 
 ```bash
-simulith verify vpc --skip-aws          # Simulith-only smoke (5 scenarios)
+simulith verify vpc --skip-aws          # Simulith-only smoke (6 scenarios)
 simulith verify vpc                     # AWS parity (DescribeVpcs after CreateVpc)
 simulith verify vpc --filter vpc-subnet # subset by scenario name prefix
 
@@ -82,7 +82,7 @@ simulith verify ec2 --skip-aws          # EC2 compute + EBS + ASG + SSM session 
 simulith verify ec2                     # DescribeAvailabilityZones + RunInstances parity
 ```
 
-Scenarios: `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle`. Lambda invoke scenario skips when `node` is not on PATH.
+Scenarios: `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle`, `igw-route-table-gateway-endpoint`. Lambda invoke scenario skips when `node` is not on PATH.
 
 ## Console
 

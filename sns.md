@@ -19,7 +19,7 @@
 | `ListTopics` | List topic ARNs |
 | `GetTopicAttributes` | Basic attributes |
 | `SetTopicAttributes` | Accept provider tuning attrs (Terraform) |
-| `GetSubscriptionAttributes` | SQS/Lambda subscriptions confirmed |
+| `GetSubscriptionAttributes` | SQS/Lambda subscriptions confirmed; verify **`subscribe-sqs-fanout`** |
 | `DeleteTopic` | Remove topic, subscriptions, and messages |
 
 ## Primary use cases

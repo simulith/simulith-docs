@@ -327,7 +327,7 @@ Guide: [sns.md](sns.md) · Verify: `simulith verify sns`
 | GetTopicAttributes | available | yes (`topic-publish-lifecycle`) | TopicArn, Owner, FifoTopic, ContentBasedDeduplication |
 | SetTopicAttributes | available | extended | DisplayName + ContentBasedDeduplication persist; other attrs no-op |
 | Publish | available | yes (`topic-publish-lifecycle`, `subscribe-sqs-fanout`) | Fan-out; FIFO group id + dedup. Filter policy applies on dispatch |
-| GetSubscriptionAttributes | available | no | PendingConfirmation false for sqs/lambda |
+| GetSubscriptionAttributes | available | yes (`subscribe-sqs-fanout` in `simulith verify sns`) | PendingConfirmation false for sqs/lambda |
 | Subscribe | available | yes (`subscribe-sqs-fanout`) | Protocols `lambda`, `sqs`. FilterPolicy exact string match |
 | Unsubscribe | available | yes (`subscribe-sqs-fanout`) | |
 | ListSubscriptionsByTopic | available | yes (`subscribe-sqs-fanout`) | |
@@ -395,7 +395,7 @@ Guide: [vpc.md](vpc.md) (networking) · EC2 compute / sidecar / launch templates
 | CreateVpc / DescribeVpcs / DeleteVpc | available | yes |  |
 | CreateSubnet / DescribeSubnets / DeleteSubnet | available | yes | |
 | CreateSecurityGroup + ingress/egress | available | yes | DeleteSecurityGroup: `DescribeNetworkInterfaces` empty stub |
-| IGW / route tables / gateway endpoints | available | no | Metadata routing |
+| IGW / route tables / gateway endpoints | available | yes (`igw-route-table-gateway-endpoint` in `simulith verify vpc`) | Metadata routing |
 | Interface VPC endpoints | available | yes (`interface-vpc-endpoint-lifecycle`) | Stub ENI + DNS metadata; no PrivateLink data plane |
 | NAT Gateway + Elastic IP | available | yes (`nat-gateway-lifecycle`) | Stub ENI + documentation-range public IP; no NAT/IGW packet path |
 | Network ACLs | available | yes (`network-acl-lifecycle`) | Default + custom NACL metadata; rules are not enforced on packets |
@@ -571,7 +571,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | CloudWatch Alarms | `put-describe-alarms`, `delete-alarms`, `alarm-evaluation`, `alarm-eval-depth` | — |
 | CloudWatch Dashboards | `put-get-dashboard`, `list-dashboards`, `delete-dashboards` | — |
 | RDS | `db-instance-lifecycle`, `db-proxy-tcp-connect` | — |
-| VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle` | — |
+| VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle`, `igw-route-table-gateway-endpoint` | — |
 | EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle`, `ec2-keypair-lifecycle`, `ec2-describe-images`, `ec2-launch-template-lifecycle` | — |
 | IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle` | — |
 | KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip` | — |

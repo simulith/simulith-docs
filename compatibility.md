@@ -340,7 +340,7 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 | CloudWatch Alarms | `simulith verify cloudwatch-alarms --skip-aws` | 4 |
 | CloudWatch Dashboards | `simulith verify cloudwatch-dashboards --skip-aws` | 3 |
 | RDS | `simulith verify rds --skip-aws` | 2 |
-| VPC | `simulith verify vpc --skip-aws` | 5 |
+| VPC | `simulith verify vpc --skip-aws` | 6 |
 | EC2 compute | `simulith verify ec2 --skip-aws` | 11 |
 | IAM | `simulith verify iam --skip-aws` | 6 |
 | KMS | `simulith verify kms --skip-aws` | 2 |
