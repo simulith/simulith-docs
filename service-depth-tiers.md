@@ -1,6 +1,6 @@
-# Service depth tiers — using all twenty-three matrix areas
+# Service depth tiers — using all twenty-four matrix areas
 
-Simulith ships **twenty-three** service areas on port **4566**. They do not all behave like AWS at the **same depth**. This page is the map for **“works like AWS”** without claiming hypervisor or global edge parity.
+Simulith ships **twenty-four** service areas on port **4566**. They do not all behave like AWS at the **same depth**. This page is the map for **“works like AWS”** without claiming hypervisor or global edge parity.
 
 > **Operations detail:** [compatibility-matrix.md](compatibility-matrix.md) · **Percentages:** aws-parity-overview.md · **Day-to-day workflows:** [using-simulith.md](using-simulith.md) · **demoapp reference stack:** hybrid local stack (internal mirror path in monorepo).
 
@@ -32,7 +32,7 @@ EC2 bastion / SSH / SSM session    Tier 3
 | --- | --- | --- | --- |
 | **DynamoDB** | 1 | `simulith verify dynamodb` · Console **DynamoDB** · [dynamodb.md](dynamodb.md) | Full item/table lifecycle on SQLite. |
 | **SQS** | 1 | `simulith verify sqs` · Console **SQS** | |
-| **SSM** | 1 (+ EC2 sessions **3**) | `simulith verify ssm` · `simulith verify ec2` (`ec2-ssm-*`) · Console **SSM** | Parameter Store on SQLite; **Session Manager** shell to EC2 sidecar via plugin — [ssm.md](ssm.md#session-manager-ec2-bridge) · [`aws-cli/ec2-ssm`](examples/aws-cli/ec2-ssm/) |
+| **SSM** | 1 (+ EC2 sessions **3**) | `simulith verify ssm` · `simulith verify ec2` (`ec2-ssm-*`) · Console **SSM** | Parameter Store on SQLite; **Session Manager** — specialized guide [ssm.md](ssm.md#session-manager-ec2-bridge) (SSH sidecar on [ec2.md](ec2.md)) |
 | **S3** | 1 | `simulith verify s3` · Console **S3** | Objects on local disk under runtime state. |
 | **Lambda** | 1 | `simulith verify lambda` · Console invoke | Subprocess/runtime; **VpcConfig** reaches RDS Proxy when wired (). |
 | **API Gateway** | 1 | `simulith verify apigateway` · Console | Includes authorizer subset (demoapp). |
@@ -51,7 +51,7 @@ EC2 bastion / SSH / SSM session    Tier 3
 | **ACM** | 2 | `simulith verify acm` | DNS validation metadata — [acm.md](acm.md). |
 | **CloudFront** | 2 | `simulith verify cloudfront` | Distribution/OAC metadata; local CDN patterns in green paths — [cloudfront.md](cloudfront.md). |
 | **CloudFormation** | 1–2 (subset) | `simulith verify cloudformation` · Console | **Serverless v3 resource subset** — not full AWS CFN — [cloudformation.md](cloudformation.md). |
-| **EC2 / EBS** | **3** (SSH + SSM) + 2 (EBS) | `simulith verify ec2` · Console **EC2** | **RunInstances** → Docker **SSH sidecar** (Docker on PATH); **Session Manager** via `aws ssm start-session` — [ebs.md](ebs.md#ec2-ssh-sidecar). EBS remains metadata-only. |
+| **EC2 / Auto Scaling / EBS** | **3** (SSH + SSM) + 2 (EBS metadata) | `simulith verify ec2` · Console **EC2** | Honest entry **[ec2.md](ec2.md)**; **VPC** networking [vpc.md](vpc.md); **Session Manager** [ssm.md](ssm.md). |
 | **Cost Explorer** | 1 (local) | `simulith verify cost` · Console **Billing** | Local estimate only — [cost-explorer.md](cost-explorer.md). |
 
 ---

@@ -117,7 +117,7 @@ Response: `Parameters` for the current page (sorted by name). `NextToken` when m
 
 `WithDecryption` controls SecureString responses (see SecureString section).
 
-`ParameterFilters` beyond Name Equals/BeginsWith are not supported.
+`ParameterFilters` beyond Name Equals/BeginsWith and Type Equals are not supported.
 
 ## Persistence
 
@@ -136,7 +136,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 | Tags | Accepted on Put (merged); **AddTagsToResource** / **RemoveTagsFromResource** / **ListTagsForResource** for parameters |
 | Tier / policies | **Standard tier** persisted; **4096-byte** value limit; **Advanced tier** and **parameter policies** rejected (explicit defer in docs) |
 | Post-delete name reuse delay | Not enforced (AWS: ~30s) |
-| DescribeParameters / ParameterFilters | **supported subset** — Name Equals/BeginsWith only; other filter keys ignored |
+| DescribeParameters / ParameterFilters | **supported subset** — Name Equals/BeginsWith, **Type** Equals; Path/Label/KeyId deferred |
 | DeleteParameters (batch) | **Available** — up to 10 names per call |
 | GetParametersByPath at scale | Full-table name scan in memory (local store) |
 | NextToken format | Simulith offset token (not AWS-compatible) |
@@ -145,7 +145,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 
 ## Session Manager (EC2 bridge)
 
-**** — control plane only for **running** EC2 instances with an active Docker SSH sidecar (same bar as [ebs.md — EC2 SSH sidecar](ebs.md#ec2-ssh-sidecar)).
+**** — control plane only for **running** EC2 instances with an active Docker SSH sidecar (see [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar)).
 
 | Operation | Status | Notes |
 | --- | --- | --- |
@@ -157,7 +157,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 
 `StreamUrl` points at `ws://127.0.0.1:<SIMULITH_PORT>/v1/ssm/data-channel/<session-id>?stream=(input|output)`. Simulith accepts the WebSocket upgrade and completes the **OpenDataChannel** JSON handshake when `TokenValue` matches `StartSession`.
 
-**Session Manager plugin (`ssmmessages`)**: when **both** `stream=input` and `stream=output` WebSockets are open for the session, Simulith runs a minimal **Standard_Stream** handshake and bridges keystrokes/output to the EC2 **SSH sidecar** (same credentials as [ebs.md — EC2 SSH sidecar](ebs.md#ec2-ssh-sidecar)). Requires **Docker** sidecar + **session-manager-plugin** / `aws ssm start-session`. **Not supported:** KMS session encryption, port forwarding, SSM documents, resume session.
+**Session Manager plugin (`ssmmessages`)**: when **both** `stream=input` and `stream=output` WebSockets are open for the session, Simulith runs a minimal **Standard_Stream** handshake and bridges keystrokes/output to the EC2 **SSH sidecar** (same credentials as [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar)). Requires **Docker** sidecar + **session-manager-plugin** / `aws ssm start-session`. **Not supported:** KMS session encryption, port forwarding, SSM documents, resume session.
 
 Verify: `simulith verify ec2 --filter ec2-ssm-session-control` (skips when Docker sidecar cannot start). Dual-stream **`ssmmessages`** handshake smoke: **`ec2-ssm-plugin-streaming`**. **CLI walkthrough:** [`examples/aws-cli/ec2-ssm/`](examples/aws-cli/ec2-ssm/).
 

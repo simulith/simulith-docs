@@ -10,7 +10,7 @@ Public mirror of Simulith **user documentation** and **runnable examples**.
 
 > **Source of truth:** the private `simulith/simulith` monorepo (`runtime/docs/`, `runtime/examples/`). This repository is a **read-only mirror** — do not edit here; changes are synced from release tags.
 
-Generated from monorepo commit `df78cc0` on 2026-12-10.
+Generated from monorepo commit `048fa67` on 2026-12-10.
 
 ## Start here
 
@@ -18,6 +18,7 @@ Generated from monorepo commit `df78cc0` on 2026-12-10.
 | --- | --- |
 | [Quickstart](quickstart.md) | Run Simulith in under 5 minutes |
 | [Using Simulith (local vs AWS)](using-simulith.md) | After Docker is up — workflows and endpoints |
+| [Service depth tiers](service-depth-tiers.md) | Runnable vs IaC vs sidecar — all **24** matrix areas |
 | [Docker](docker.md) | Images, volumes, health checks |
 | [Console](console.md) | Web GUI at `:9080` |
 
@@ -47,7 +48,9 @@ Each service page lists **what you can do** and **what Simulith does not do**.
 | [Cognito](cognito.md) | User Pool + Admin* + JWKS; seeded demo-pool |
 | [SES](ses.md) | Identity, templates, Send* (local outbox); seeded demo-template |
 | [SNS](sns.md) | Topics, Publish; seeded demo-alarm (alarms + CLI) |
-| [VPC](vpc.md) | VPC, subnets, security groups |
+| [EC2](ec2.md) | **Entry** — compute, Auto Scaling, EBS (honest sidecar); not a 25th matrix area |
+| [VPC](vpc.md) | VPC, subnets, security groups, routes (networking) |
+| [EBS](ebs.md) | EBS volume metadata (detail — see also [ec2.md](ec2.md)) |
 | [RDS](rds.md) | PostgreSQL + RDS Proxy (Docker sidecar) |
 | [IAM](iam.md) | Roles and policies (RDS Proxy) |
 | [KMS](kms.md) | Customer master keys + encrypt/decrypt |
@@ -58,6 +61,8 @@ Each service page lists **what you can do** and **what Simulith does not do**.
 | [CloudWatch Logs](cloudwatch.md) | Log groups, streams, PutLogEvents, GetLogEvents, FilterLogEvents |
 | [CloudWatch Metrics](cloudwatch-metrics.md) | PutMetricData, ListMetrics, GetMetricStatistics |
 | [CloudWatch Alarms](cloudwatch-alarms.md) | PutMetricAlarm, DescribeAlarms, DeleteAlarms |
+| [CloudWatch Dashboards](cloudwatch-dashboards.md) | PutDashboard, ListDashboards |
+| [Cost Explorer (estimate)](cost-explorer.md) | Local billing estimate — Console **Billing** |
 
 ## Compatibility
 

@@ -25,8 +25,8 @@ Simulith runs a local HTTP server (default port **4566**) that AWS CLI and SDKs 
 | CloudWatch Metrics | PutMetricData, ListMetrics — [cloudwatch-metrics.md](cloudwatch-metrics.md) |
 | Cognito | User Pool + Admin* + JWKS — [cognito.md](cognito.md) |
 | SES | Identity, templates, Send* (local outbox) — [ses.md](ses.md) |
-| VPC / EC2 (metadata) | VPC, subnets, SGs, RunInstances/TerminateInstances — [vpc.md](vpc.md) · Console **EC2** |
-| EBS (EC2 API) | Volume CRUD, attach/detach (metadata) — [ebs.md](ebs.md) |
+| EC2 / EBS / Auto Scaling | Instances (Docker SSH sidecar), ASG, EBS metadata — **[ec2.md](ec2.md)** · [ebs.md](ebs.md) · Console **EC2** |
+| VPC (networking) | VPC, subnets, SGs, routes — [vpc.md](vpc.md) |
 | RDS | PostgreSQL + RDS Proxy (Docker sidecar) — [rds.md](rds.md) |
 | IAM | Roles and policies (RDS Proxy) — [iam.md](iam.md) |
 | KMS | Customer master keys + encrypt/decrypt — [kms.md](kms.md) |

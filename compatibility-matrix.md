@@ -388,7 +388,7 @@ Guide: [cloudwatch-metrics.md](cloudwatch-metrics.md) · Verify: `simulith verif
 
 ## VPC (EC2 networking)
 
-Guide: [vpc.md](vpc.md) · Verify: `simulith verify vpc`
+Guide: [vpc.md](vpc.md) (networking) · EC2 compute / sidecar / launch templates: [ec2.md](ec2.md) · Verify: `simulith verify vpc` · compute/EBS/ASG: `simulith verify ec2`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
@@ -410,7 +410,7 @@ Guide: [vpc.md](vpc.md) · Verify: `simulith verify vpc`
 
 ## Auto Scaling (EC2 capacity)
 
-Guide: [vpc.md](vpc.md) (networking prerequisites) · Depends on RunInstances SSH sidecar
+Guide: [ec2.md](ec2.md#auto-scaling-ec2-capacity) · Networking prerequisites: [vpc.md](vpc.md) · Depends on RunInstances SSH sidecar
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
@@ -423,7 +423,7 @@ Guide: [vpc.md](vpc.md) (networking prerequisites) · Depends on RunInstances SS
 
 ## EBS (EC2 API)
 
-Guide: [ebs.md](ebs.md)
+Guide: [ec2.md](ec2.md) · Volume detail: [ebs.md](ebs.md)
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |

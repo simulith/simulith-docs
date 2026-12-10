@@ -47,7 +47,7 @@ Your app / CLI / Terraform
 
 **Different:** where data lives, credentials, account IDs, billing, and which operations exist. Each service guide lists **what you can do** and **what Simulith does not do**. The [compatibility matrix](compatibility-matrix.md) is the full operation table.
 
-Not every shipped service runs a full AWS **data plane** locally (for example VPC has metadata without packet NAT; EC2 is not a hypervisor — SSH uses a **Docker sidecar** and optional **Session Manager** — see [ebs.md](ebs.md#ec2-ssh-sidecar)). For a **per-service depth map** (runnable vs IaC-only vs sidecar) and a demoapp-oriented checklist, see **[Service depth tiers](service-depth-tiers.md)**.
+Not every shipped service runs a full AWS **data plane** locally (for example VPC has metadata without packet NAT; EC2 is not a hypervisor — SSH uses a **Docker sidecar** and optional **Session Manager** — see [ec2.md](ec2.md)). For a **per-service depth map** (runnable vs IaC-only vs sidecar) and a demoapp-oriented checklist, see **[Service depth tiers](service-depth-tiers.md)**.
 
 ### FAQ — local AWS environment
 
@@ -75,7 +75,7 @@ Not every shipped service runs a full AWS **data plane** locally (for example VP
 | **Reset state** | Delete resources in AWS | `simulith reset`, Console **Reset**, or admin API — [admin-api.md](admin-api.md) |
 | **Promote to AWS** | Deploy to cloud | Same Terraform/modules — switch workspace + `-var-file` — [terraform-integration.md](terraform-integration.md#workspaces-and--var-file-simulith-vs-real-aws) |
 
-When something behaves differently from AWS, check the matching guide under [Quickstart — What you get](quickstart.md#what-you-get) and [Runtime docs — Service guides](README.md#service--platform-guides-shipped) (e.g. **[vpc.md](vpc.md)** / **[ebs.md](ebs.md)** for EC2 API, **[cost-explorer.md](cost-explorer.md)** for Billing) before assuming a bug.
+When something behaves differently from AWS, check the matching guide under [Quickstart — What you get](quickstart.md#what-you-get) and [Runtime docs — Service guides](README.md#service--platform-guides-shipped) (e.g. **[ec2.md](ec2.md)** for compute/ASG/EBS, **[vpc.md](vpc.md)** for networking only, **[cost-explorer.md](cost-explorer.md)** for Billing) before assuming a bug.
 
 ---
 

@@ -28,8 +28,7 @@ Compatible with AWS CLI (`aws ec2`) and Terraform `aws_vpc` / `aws_subnet` / `aw
 | VPC endpoints | CreateVpcEndpoint, DescribeVpcEndpoints, ModifyVpcEndpoint, DeleteVpcEndpoints (Gateway + Interface metadata) |
 | Tags | CreateTags, DescribeTags |
 | Network interfaces | DescribeNetworkInterfaces (stub ENIs for Interface endpoints and NAT Gateways; empty otherwise) |
-| EC2 compute (metadata) | **DescribeAvailabilityZones** (static zones per region); **DescribeInstances**; **RunInstances** / **TerminateInstances** |
-| EBS (metadata) | Volume attach APIs on the same EC2 endpoint — see [ebs.md](ebs.md); no block storage |
+| EC2 compute | On this endpoint but documented in **[ec2.md](ec2.md)** — instances, SSH Docker sidecar, launch templates, ASG prerequisites |
 
 ## What Simulith does not do
 
@@ -42,7 +41,7 @@ These AWS operations are **not available** locally. Use real AWS if you need the
 | Flow Logs | Not implemented |
 | NAT packet translation | NAT Gateway is metadata (no packet NAT) |
 | PrivateLink data plane | Interface endpoints are metadata only |
-| Real EC2 compute (boot, SSH, Session Manager) | **RunInstances** starts a **Docker SSH sidecar** on the Simulith host (`127.0.0.1:<port>`, user/password via env — see [ebs.md](ebs.md#ec2-ssh-sidecar)); requires **Docker on PATH**. **`DescribeImages`** catalog for `aws_ami` / TF. **Session Manager (control plane):** sidecar instances appear in `DescribeInstanceInformation`; `StartSession` returns Simulith-local `StreamUrl` — [ssm.md](ssm.md#session-manager-ec2-bridge). No hypervisor; Session Manager plugin shell bridged to SSH sidecar. |
+| Real EC2 compute | Documented in **[ec2.md](ec2.md)** — not hypervisor networking; optional Docker SSH sidecar + Session Manager bridge via [ssm.md](ssm.md#session-manager-ec2-bridge) |
 
 ## Terraform
 
