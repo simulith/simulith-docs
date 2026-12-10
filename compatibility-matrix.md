@@ -402,9 +402,9 @@ Guide: [vpc.md](vpc.md) (networking) · EC2 compute / sidecar / launch templates
 | Lambda VpcConfig | available | yes | ; invoke scenario in verify vpc |
 | DescribeAvailabilityZones / DescribeInstances | available | yes | EC2 compute metadata; `simulith verify ec2` |
 | RunInstances / TerminateInstances | available | yes (`instance-metadata-lifecycle`, `instance-ssh-sidecar` when Docker present) | Docker SSH sidecar on host; key pairs + user-data |
-| ImportKeyPair / DescribeKeyPairs / DeleteKeyPair | available | no | SQLite `ec2_key_pairs`; injected into SSH sidecar |
-| DescribeImages | available | no | AMI catalog + synthetic `ami-*`; filters subset |
-| CreateLaunchTemplate / DescribeLaunchTemplates / DeleteLaunchTemplate | available | no | SQLite launch templates for ASG + Terraform `aws_launch_template` |
+| ImportKeyPair / DescribeKeyPairs / DeleteKeyPair | available | yes (`ec2-keypair-lifecycle` in `simulith verify ec2`) | SQLite `ec2_key_pairs`; injected into SSH sidecar |
+| DescribeImages | available | yes (`ec2-describe-images` in `simulith verify ec2`) | AMI catalog + synthetic `ami-*`; filters subset |
+| CreateLaunchTemplate / DescribeLaunchTemplates / DeleteLaunchTemplate | available | yes (`ec2-launch-template-lifecycle` in `simulith verify ec2`) | SQLite launch templates for ASG + Terraform `aws_launch_template` |
 
 ---
 
@@ -572,7 +572,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | CloudWatch Dashboards | `put-get-dashboard`, `list-dashboards`, `delete-dashboards` | — |
 | RDS | `db-instance-lifecycle`, `db-proxy-tcp-connect` | — |
 | VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle` | — |
-| EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle` | — |
+| EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle`, `ec2-keypair-lifecycle`, `ec2-describe-images`, `ec2-launch-template-lifecycle` | — |
 | IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle` | — |
 | KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip` | — |
 | Route 53 | `hosted-zone-record-lifecycle`, `cname-record-upsert`, `delete-empty-hosted-zone` | — |

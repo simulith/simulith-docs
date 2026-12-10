@@ -51,9 +51,9 @@ Auto Scaling (this guide’s matrix area). EC2 instance APIs are listed under **
 | DescribeAvailabilityZones | **Available** | Static zones per region |
 | DescribeInstances | **Available** | Includes sidecar instances when running |
 | RunInstances / TerminateInstances | **Available** | Sidecar when Docker available; otherwise metadata lifecycle |
-| ImportKeyPair / DescribeKeyPairs / DeleteKeyPair | **Available** | Keys injected into SSH sidecar |
-| DescribeImages | **Available** | Catalog + synthetic `ami-*`; filter subset |
-| CreateLaunchTemplate / DescribeLaunchTemplates / DeleteLaunchTemplate | **Available** | For ASG + Terraform `aws_launch_template` |
+| ImportKeyPair / DescribeKeyPairs / DeleteKeyPair | **Available** | Keys injected into SSH sidecar; verify **`ec2-keypair-lifecycle`** |
+| DescribeImages | **Available** | Catalog + synthetic `ami-*`; filter subset; verify **`ec2-describe-images`** |
+| CreateLaunchTemplate / DescribeLaunchTemplates / DeleteLaunchTemplate | **Available** | For ASG + Terraform `aws_launch_template`; verify **`ec2-launch-template-lifecycle`** |
 
 Full operation × verify table: [compatibility matrix](compatibility-matrix.md) (compute APIs are listed under **VPC (EC2 networking)**; Auto Scaling and **EBS** have their own sections — still **24** matrix areas total).
 
@@ -131,7 +131,7 @@ Volume create/describe/attach/detach/delete on the **EC2** endpoint — **no blo
 ## Verify
 
 ```bash
-simulith verify ec2 --skip-aws          # Simulith-only (8 scenarios when Docker available)
+simulith verify ec2 --skip-aws          # Simulith-only (11 scenarios when Docker available)
 ```
 
 Scenarios include availability zones, instance lifecycle, SSH sidecar, SSM session control/data-channel/plugin streaming, Auto Scaling + launch template group, and EBS attach lifecycle. Scenario list: [compatibility matrix — verify index](compatibility-matrix.md#verify-scenario-index).
