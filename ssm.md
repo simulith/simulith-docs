@@ -16,7 +16,7 @@ SSM uses **AWS JSON 1.1** (`application/x-amz-json-1.1` + `X-Amz-Target: AmazonS
 | DeleteParameters | **Available** | Up to 10 names; missing/invalid → `InvalidParameters` |
 | GetParameters | **Available** | Up to 10 names; `Parameters` sorted A–Z; missing → `InvalidParameters` |
 | GetParametersByPath | **Available** | Path prefix filter; `Recursive` default **false** (one level); pagination |
-| DescribeParameters | **Available** | Supported `ParameterFilters`: Name Equals/BeginsWith only; for Terraform refresh |
+| DescribeParameters | **Available** | `ParameterFilters`: Name Equals/BeginsWith, Type Equals; for Terraform refresh |
 | AddTagsToResource | **Available** | `ResourceType=Parameter`; merge tags by key |
 | RemoveTagsFromResource | **Available** | `ResourceType=Parameter` |
 | ListTagsForResource | **Available** | Parameter `TagList` sorted by key |
@@ -29,7 +29,7 @@ These AWS operations are **not available** locally. Use real AWS if you need the
 | --- | --- |
 | `GetParameterHistory` | No version history API |
 | `LabelParameterVersion` / `UnlabelParameterVersion` | No labels |
-| Full `ParameterFilters` on `DescribeParameters` | Name Equals / BeginsWith only |
+| Full `ParameterFilters` on `DescribeParameters` | **Name** Equals / BeginsWith and **Type** Equals; Path / Label / KeyId deferred |
 | Parameter policies (`PutParameter` policies) | Not implemented |
 | Advanced / Intelligent-Tiering | Standard tier only |
 | Real KMS encryption for SecureString | Local mock only |

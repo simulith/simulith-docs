@@ -114,7 +114,7 @@ Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
 | DeleteParameters | available | yes (`delete-parameters`) | Batch delete up to 10 names |
 | GetParameters | available | yes (`get-parameters-batch`) | Up to 10 names |
 | GetParametersByPath | available | yes (`get-parameters-by-path`) | |
-| DescribeParameters | available | yes (`describe-parameters`, `parameter-tier`) | Terraform refresh; supported filters only |
+| DescribeParameters | available | yes (`describe-parameters`, `parameter-tier`) | Terraform refresh; Name + Type ParameterFilters |
 | AddTagsToResource | available | yes (`parameter-tags`) | Parameter resources only |
 | RemoveTagsFromResource | available | yes (`parameter-tags`) | Parameter resources only |
 | ListTagsForResource | available | yes (`parameter-tags`) | Parameter resources only |
@@ -417,7 +417,7 @@ Guide: [vpc.md](vpc.md) (networking prerequisites) · Depends on RunInstances SS
 | CreateAutoScalingGroup / UpdateAutoScalingGroup / DeleteAutoScalingGroup | available | yes (`autoscaling-launch-template-group` when Docker present) | Launch template required; synchronously scales via EC2 sidecar |
 | DescribeAutoScalingGroups / SetDesiredCapacity | available | yes (`autoscaling-launch-template-group`) | |
 | DescribeAutoScalingInstances | available | yes (`autoscaling-launch-template-group`) | |
-| DescribeScalingActivities | available | no | Empty activity list (stub) |
+| DescribeScalingActivities | available | yes (`autoscaling-launch-template-group`) | Stub empty activities list |
 
 ---
 
