@@ -537,7 +537,7 @@ Supported CFN resource types: Lambda, IAM (`AWS::IAM::Role` and `AWS::IAM::Polic
 
 ## Cost Explorer (local estimate)
 
-Guide: [cost-explorer.md](cost-explorer.md) · Verify: `simulith verify cost --skip-aws`
+Guide: [cost-explorer.md](cost-explorer.md) · Verify: `simulith verify cost`
 
 > Not real AWS Billing. Reference prices for developer education.
 
@@ -605,7 +605,7 @@ simulith verify route53 --skip-aws
 simulith verify acm --skip-aws
 simulith verify cloudfront --skip-aws
 simulith verify cloudformation --skip-aws
-simulith verify cost --skip-aws
+simulith verify cost
 ```
 
 ---
