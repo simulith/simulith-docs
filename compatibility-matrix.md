@@ -254,7 +254,7 @@ Guide: [kms.md](kms.md) · Verify: `simulith verify kms`
 | GetKeyRotationStatus | available | yes (`cmk-alias-lifecycle`) | Stored flag
 | EnableKeyRotation / DisableKeyRotation | available | yes (`cmk-alias-lifecycle`) | Rotation metadata
 | CreateAlias | available | yes (`cmk-alias-lifecycle`) | `alias/...` |
-| UpdateAlias | available | no | Handler test only; not a `simulith verify` scenario |
+| UpdateAlias | available | yes (`update-alias`) | Repoint an alias at another CMK |
 | ListAliases | available | yes (`cmk-alias-lifecycle`) | Optional `KeyId` filter |
 | Encrypt | available | yes (`encrypt-decrypt-roundtrip`) | Mock envelope ciphertext |
 | Decrypt | available | yes (`encrypt-decrypt-roundtrip`) | Round-trip with Encrypt |
@@ -325,7 +325,7 @@ Guide: [sns.md](sns.md) · Verify: `simulith verify sns`
 | DeleteTopic | available | yes (`topic-publish-lifecycle`) | Removes topic, subscriptions, and stored messages |
 | ListTopics | available | yes (`topic-publish-lifecycle`) | |
 | GetTopicAttributes | available | yes (`topic-publish-lifecycle`) | TopicArn, Owner, FifoTopic, ContentBasedDeduplication |
-| SetTopicAttributes | available | no | DisplayName persists in the handler; no verify scenario calls it |
+| SetTopicAttributes | available | yes (`set-topic-display-name`) | DisplayName persists |
 | Publish | available | yes (`topic-publish-lifecycle`, `subscribe-sqs-fanout`) | Fan-out; FIFO group id + dedup. Filter policy applies on dispatch |
 | GetSubscriptionAttributes | available | yes (`subscribe-sqs-fanout` in `simulith verify sns`) | PendingConfirmation false for sqs/lambda |
 | Subscribe | available | yes (`subscribe-sqs-fanout`) | Protocols `lambda`, `sqs`. FilterPolicy exact string match |
@@ -564,7 +564,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | Secrets Manager | `secret-crud-lifecycle`, `get-secret-value`, `secret-tags` | — |
 | Cognito | `user-pool-client-lifecycle`, `admin-auth-jwks`, `public-auth-groups-domain`, `user-pool-tags`, `admin-pool-client-depth` | — |
 | SES | `identity-template-lifecycle`, `send-templated-email` | — |
-| SNS | `topic-publish-lifecycle`, `subscribe-sqs-fanout` | — |
+| SNS | `topic-publish-lifecycle`, `subscribe-sqs-fanout`, `set-topic-display-name` | — |
 | EventBridge | `rule-target-lifecycle`, `schedule-lambda-invoke`, `custom-bus-lifecycle`, `archive-replay-lifecycle`, `schema-registry-discovery` | — |
 | CloudWatch Logs | `log-group-lifecycle`, `put-log-events`, `get-log-events`, `filter-log-events`, `logs-insights`, `logs-insights-depth`, `logs-insights-parse`, `logs-insights-bin`, `logs-insights-pipeline` | — |
 | CloudWatch Metrics | `put-list-metrics`, `get-metric-statistics`, `get-metric-data` | — |
@@ -574,7 +574,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle`, `igw-route-table-gateway-endpoint` | — |
 | EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle`, `ec2-keypair-lifecycle`, `ec2-describe-images`, `ec2-launch-template-lifecycle` | — |
 | IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle`, `missing-role` | — |
-| KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip` | — |
+| KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip`, `update-alias` | — |
 | Route 53 | `hosted-zone-record-lifecycle`, `cname-record-upsert`, `delete-empty-hosted-zone` | — |
 | ACM | `certificate-request-describe-list`, `certificate-client-token-idempotency`, `certificate-tags-delete` | — |
 | CloudFront | `oac-create-get`, `distribution-oac-lifecycle`, `distribution-config-update-delete`, `managed-cache-policies`, `distribution-tags` | — |

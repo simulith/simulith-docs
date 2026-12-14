@@ -33,7 +33,7 @@
 - **FIFO:** name must end with `.fifo` and `Attributes.FifoTopic=true`. `ContentBasedDeduplication` is optional. Dedup is kept for the life of the stored message log (not a 5-minute window). High-throughput FIFO is not implemented.
 - **Filter policy:** `Subscribe` attribute `FilterPolicy` is a JSON object of string arrays, matched against `Publish` message attributes (`{"event":["created"]}`). `anything-but`, `prefix`, numeric ranges, `exists`, and `FilterPolicyScope=MessageBody` are rejected. `SetSubscriptionAttributes` is not implemented.
 - S3 → SNS: `TopicConfiguration` on bucket notifications; example [`examples/aws-cli/s3-sns/`](examples/aws-cli/s3-sns/)
-- **`simulith verify sns`** — 2 scenarios (topic lifecycle + SQS fan-out smoke)
+- **`simulith verify sns`** — 3 scenarios (topic lifecycle, SQS fan-out smoke, DisplayName)
 - Topics must exist before `Publish` (including alarm dispatch)
 
 ## Console
@@ -77,7 +77,7 @@ Topics, subscriptions, and published messages are stored in SQLite (`sns_topics`
 ## Verify
 
 ```bash
-simulith verify sns --skip-aws          # Simulith-only (2 scenarios)
+simulith verify sns --skip-aws          # Simulith-only (3 scenarios)
 simulith verify sns                     # AWS parity on topic/publish subset
 simulith verify sns --filter topic      # prefix filter
 ```

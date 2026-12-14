@@ -1,6 +1,6 @@
 # Compatibility verification — Simulith runtime
 
-Two numbers are easy to mix up. **Verify coverage** is the matrix depth (**260/262**) and the CI smoke in `runtime/scripts/ci-verify-smoke.sh`: service verifies run with `--skip-aws`, and `verify cost` is always Simulith-only. A passing smoke run means the scenario exists and Simulith accepted it. It is not evidence the response matches AWS. **Confirmed against AWS** is a full parity run (no `--skip-aws`) on a maintainer machine. The recorded safe-tier run (2026-12-11, profile `default`, account `421800335080`, `us-east-1`, Simulith `http://127.0.0.1:4570`) passed DynamoDB 6/6, SQS 13/13, SSM 10/10, SNS 2/2, Secrets Manager 3/3, S3 10/10, EventBridge 5/5, and CloudWatch Logs 9/9. Other services have verify scenarios; AWS confirmation is per run, not the CI default.
+Two numbers are easy to mix up. **Verify coverage** is the matrix depth (**262/262**) and the CI smoke in `runtime/scripts/ci-verify-smoke.sh`: service verifies run with `--skip-aws`, and `verify cost` is always Simulith-only. A passing smoke run means the scenario exists and Simulith accepted it. It is not evidence the response matches AWS. **Confirmed against AWS** is a full parity run (no `--skip-aws`) on a maintainer machine. The recorded safe-tier run (2026-12-11, profile `default`, account `421800335080`, `us-east-1`, Simulith `http://127.0.0.1:4570`) passed DynamoDB 6/6, SQS 13/13, SSM 10/10, SNS 2/2, Secrets Manager 3/3, S3 10/10, EventBridge 5/5, and CloudWatch Logs 9/9. Other services have verify scenarios; AWS confirmation is per run, not the CI default.
 
 The service list is in [compatibility-matrix.md](compatibility-matrix.md) (twenty-four areas, through CloudFormation, **EBS/EC2 API**, and **Cost Explorer local estimate**).
 
@@ -348,7 +348,7 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 | Secrets Manager | `simulith verify secretsmanager --skip-aws` | 3 |
 | Cognito | `simulith verify cognito --skip-aws` | 5 |
 | SES | `simulith verify ses --skip-aws` | 2 |
-| SNS | `simulith verify sns --skip-aws` | 2 |
+| SNS | `simulith verify sns --skip-aws` | 3 |
 | EventBridge | `simulith verify eventbridge --skip-aws` | 5 |
 | CloudWatch Logs | `simulith verify cloudwatch --skip-aws` | 9 |
 | CloudWatch Metrics | `simulith verify cloudwatch-metrics --skip-aws` | 3 |
@@ -358,7 +358,7 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 | VPC | `simulith verify vpc --skip-aws` | 6 |
 | EC2 compute | `simulith verify ec2 --skip-aws` | 11 |
 | IAM | `simulith verify iam --skip-aws` | 7 |
-| KMS | `simulith verify kms --skip-aws` | 2 |
+| KMS | `simulith verify kms --skip-aws` | 3 |
 | Route 53 | `simulith verify route53 --skip-aws` | 3 |
 | ACM | `simulith verify acm --skip-aws` | 3 |
 | CloudFront | `simulith verify cloudfront --skip-aws` | 5 |
