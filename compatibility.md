@@ -1,8 +1,8 @@
 # Compatibility verification — Simulith runtime
 
-Measure behavioral parity between **Simulith** and **real AWS** for **twenty-four** matrix service areas (through CloudFormation, **EBS/EC2 API**, and **Cost Explorer local estimate**) — see the service list in [compatibility-matrix.md](compatibility-matrix.md).
+Two numbers are easy to mix up. **Verify coverage** is the matrix depth (**260/262**) and the CI smoke in `runtime/scripts/ci-verify-smoke.sh`: service verifies run with `--skip-aws`, and `verify cost` is always Simulith-only. A passing smoke run means the scenario exists and Simulith accepted it. It is not evidence the response matches AWS. **Confirmed against AWS** is a full parity run (no `--skip-aws`) on a maintainer machine. The recorded safe-tier run (2026-12-11, profile `default`, account `421800335080`, `us-east-1`, Simulith `http://127.0.0.1:4570`) passed DynamoDB 6/6, SQS 13/13, SSM 10/10, SNS 2/2, Secrets Manager 3/3, S3 10/10, EventBridge 5/5, and CloudWatch Logs 9/9. Other services have verify scenarios; AWS confirmation is per run, not the CI default.
 
-For a **public operation × verify coverage matrix**, see [compatibility-matrix.md](compatibility-matrix.md).
+The service list is in [compatibility-matrix.md](compatibility-matrix.md) (twenty-four areas, through CloudFormation, **EBS/EC2 API**, and **Cost Explorer local estimate**).
 
 ## Development gate (AWS parity)
 
@@ -162,6 +162,21 @@ JSON schema (`version: 1`):
 | `scenarios[]` | Per-scenario pass/fail, error, diff snippet |
 | `scenarios[].diffDetail` | Optional first JSON path diff (`path`, `aws`, `simulith`) when parity fails |
 | `cleanupFailed` | Tables not deleted during cleanup (AWS and/or Simulith) |
+| `provenance` | Where the report came from. Present for smoke and parity. |
+
+`provenance` (schema version stays **1**):
+
+| Field | Description |
+| --- | --- |
+| `simulithVersion` | Build version (`dev` unless release ldflags set it) |
+| `simulithCommit` | Git commit from release ldflags, otherwise the VCS revision embedded in the binary. `unknown` when neither is available |
+| `awsSDK` | `github.com/aws/aws-sdk-go-v2` module version linked into the binary |
+| `awsServiceSDK` | Service SDK module version for this report |
+| `api` | API surface under test (Smithy API version when vendored; otherwise the service name) |
+| `models` | Vendored Smithy file, or the AWS SDK module path when the service is not Smithy-vendored |
+| `modelsCommit` | Pinned `api-models-aws` commit for DynamoDB, SSM, and SQS. Omitted for other services |
+
+The report does not include an AWS account id. Writing it does not call AWS.
 
 Example workflow:
 

@@ -113,8 +113,8 @@ flowchart LR
     REPORT --> MATRIX["Compatibility matrix"]
 ```
 
-- With `--skip-aws`, `verify` runs a Simulith-only smoke test and needs no AWS credentials. This is what the project's CI runs.
-- The [compatibility matrix](compatibility-matrix.md) lists every supported operation and whether it has verify coverage. See [compatibility.md](compatibility.md) for how to read it.
+- With `--skip-aws`, `verify` runs a Simulith-only smoke test and needs no AWS credentials. This is what the project's CI runs. **260/262** in the verify-depth table is scenario coverage, not proof the response matches AWS.
+- The [compatibility matrix](compatibility-matrix.md) lists every supported operation and whether a verify scenario exists. Recorded full-parity results are in [compatibility.md](compatibility.md).
 
 ## Running it
 
