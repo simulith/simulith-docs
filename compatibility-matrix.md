@@ -45,12 +45,12 @@ On rows marked **available** these three values are the only ones allowed. `runt
 
 ## DynamoDB
 
-Guide: [dynamodb.md](dynamodb.md) · Verify: `simulith verify dynamodb` (6 default + 14 extended)
+Guide: [dynamodb.md](dynamodb.md) · Verify: `simulith verify dynamodb` (7 default + 14 extended)
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
 | CreateTable | available | yes (`create-describe-table`) | |
-| DescribeTable | available | yes (`create-describe-table`) | |
+| DescribeTable | available | yes (`create-describe-table`, `missing-table`) | |
 | PutItem | available | yes (`put-get-item`); extended (`conditional-put`) | ConditionExpression covered by extended scenario |
 | BatchWriteItem | available | extended (`batch-write-item`) | Up to 25 put/delete requests |
 | BatchGetItem | available | extended (`batch-get-item`, `projection-expression`) | Up to 100 keys; projection optional |
@@ -74,12 +74,12 @@ Guide: [dynamodb.md](dynamodb.md) · Verify: `simulith verify dynamodb` (6 defau
 
 ## SQS
 
-Guide: [sqs.md](sqs.md) · Verify: `simulith verify sqs` (13 scenarios) · Standard + FIFO (subset)
+Guide: [sqs.md](sqs.md) · Verify: `simulith verify sqs` (14 scenarios) · Standard + FIFO (subset)
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
 | CreateQueue | available | yes (`create-get-queue-url`, `fifo-send-receive-dedup`) | Standard + `.fifo` queues; idempotent create |
-| GetQueueUrl | available | yes (`create-get-queue-url`) | |
+| GetQueueUrl | available | yes (`create-get-queue-url`, `missing-queue`) | |
 | SendMessage | available | yes (`send-receive-delete`, `fifo-send-receive-dedup`) | FIFO: MessageGroupId + dedup |
 | ReceiveMessage | available | yes (`send-receive-delete`, `fifo-send-receive-dedup`) | Short poll in verify |
 | DeleteMessage | available | yes (`send-receive-delete`) | |
@@ -104,12 +104,12 @@ Guide: [sqs.md](sqs.md) · Verify: `simulith verify sqs` (13 scenarios) · Stand
 
 ## SSM Parameter Store
 
-Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
+Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (11 scenarios)
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
 | PutParameter | available | yes (`put-get-parameter`, `put-overwrite`, `secure-string`, `parameter-tier`) | Standard tier + 4 KB limit |
-| GetParameter | available | yes (`put-get-parameter`, `secure-string`, `parameter-tier`) | `WithDecryption` for SecureString |
+| GetParameter | available | yes (`put-get-parameter`, `secure-string`, `parameter-tier`, `missing-parameter`) | `WithDecryption` for SecureString |
 | DeleteParameter | available | yes (`delete-parameter`) | |
 | DeleteParameters | available | yes (`delete-parameters`) | Batch delete up to 10 names |
 | GetParameters | available | yes (`get-parameters-batch`) | Up to 10 names |
@@ -135,7 +135,7 @@ Guide: [ssm.md](ssm.md) · Verify: `simulith verify ssm` (10 scenarios)
 
 ## S3
 
-Guide: [s3.md](s3.md) · Verify: `simulith verify s3` (10 scenarios)
+Guide: [s3.md](s3.md) · Verify: `simulith verify s3` (11 scenarios)
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ Guide: [s3.md](s3.md) · Verify: `simulith verify s3` (10 scenarios)
 | ListBuckets | available | yes (`create-list-delete-bucket`) | |
 | DeleteBucket | available | yes (`create-list-delete-bucket`) | Empty bucket only |
 | PutObject | available | yes (`put-get-object`, `object-round-trip`, `list-objects-v2-prefix`) | Single-part; Content-Type from header |
-| GetObject | available | yes (`put-get-object`, `object-round-trip`) | Body + Content-Type, Content-Length, ETag |
+| GetObject | available | yes (`put-get-object`, `object-round-trip`, `missing-bucket`) | Body + Content-Type, Content-Length, ETag |
 | HeadObject | available | yes (`head-object`) | Existence check; Content-Length |
 | DeleteObject | available | yes (`delete-object`) | Idempotent (204); `versionId` matches current object |
 | CopyObject | available | yes (`copy-delete-multipart`) | Same/cross-bucket via `x-amz-copy-source` |
@@ -456,7 +456,7 @@ Guide: [iam.md](iam.md) · Verify: `simulith verify iam`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateRole / GetRole / UpdateRole / DeleteRole | available | yes (`rds-proxy-role-lifecycle`) |  /  · UpdateRole MaxSessionDuration · ListInstanceProfilesForRole empty stub · DeleteRole conflicts on inline policies |
+| CreateRole / GetRole / UpdateRole / DeleteRole | available | yes (`rds-proxy-role-lifecycle`, `missing-role`) |  /  · UpdateRole MaxSessionDuration · ListInstanceProfilesForRole empty stub · DeleteRole conflicts on inline policies |
 | TagRole / ListRoleTags / UntagRole | available | yes (`role-tags-lifecycle`) |  /  — Terraform `aws_iam_role` tags; verify  |
 | TagPolicy / ListPolicyTags / UntagPolicy | available | yes (`policy-tags-lifecycle`) |  /  — Terraform `aws_iam_policy` tags; verify  |
 | CreatePolicy / GetPolicy / DeletePolicy | available | yes (`rds-proxy-role-lifecycle`, `managed-policy-get`) | Managed policy subset · GetPolicyVersion / ListPolicyVersions stub |
@@ -555,10 +555,10 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 
 | Service | Default scenarios | Extended (DynamoDB only) |
 | --- | --- | --- |
-| DynamoDB | `create-describe-table`, `put-get-item`, `query`, `scan`, `update-item`, `delete-item` | `list-tables`, `delete-table`, `query-gsi`, `conditional-put`, `update-table`, `table-tags`, `batch-write-item`, `batch-get-item`, `transact-write-get-items`, `projection-expression`, `update-expression-add-delete`, `query-scan-1mb-pagination`, `parallel-scan`, `streams` |
-| SQS | `create-get-queue-url`, `send-receive-delete`, `get-queue-attributes`, `list-queues`, `delete-queue`, `set-queue-attributes`, `send-message-batch`, `delete-message-batch`, `purge-queue`, `change-message-visibility`, `fifo-send-receive-dedup`, `dlq-redrive`, `queue-tags` | — |
-| SSM | `put-get-parameter`, `put-overwrite`, `get-parameters-batch`, `get-parameters-by-path`, `delete-parameter`, `delete-parameters`, `describe-parameters`, `secure-string`, `parameter-tags`, `parameter-tier` | — |
-| S3 | `create-list-delete-bucket`, `put-get-object`, `head-object`, `delete-object`, `list-objects-v2-prefix`, `object-round-trip`, `bucket-state-config`, `list-object-versions`, `copy-delete-multipart`, `notifications-list-objects-v1` | — |
+| DynamoDB | `create-describe-table`, `put-get-item`, `query`, `scan`, `update-item`, `delete-item`, `missing-table` | `list-tables`, `delete-table`, `query-gsi`, `conditional-put`, `update-table`, `table-tags`, `batch-write-item`, `batch-get-item`, `transact-write-get-items`, `projection-expression`, `update-expression-add-delete`, `query-scan-1mb-pagination`, `parallel-scan`, `streams` |
+| SQS | `create-get-queue-url`, `send-receive-delete`, `get-queue-attributes`, `list-queues`, `delete-queue`, `set-queue-attributes`, `send-message-batch`, `delete-message-batch`, `purge-queue`, `change-message-visibility`, `fifo-send-receive-dedup`, `dlq-redrive`, `queue-tags`, `missing-queue` | — |
+| SSM | `put-get-parameter`, `put-overwrite`, `get-parameters-batch`, `get-parameters-by-path`, `delete-parameter`, `delete-parameters`, `describe-parameters`, `secure-string`, `parameter-tags`, `parameter-tier`, `missing-parameter` | — |
+| S3 | `create-list-delete-bucket`, `put-get-object`, `head-object`, `delete-object`, `list-objects-v2-prefix`, `object-round-trip`, `bucket-state-config`, `list-object-versions`, `copy-delete-multipart`, `notifications-list-objects-v1`, `missing-bucket` | — |
 | Lambda | `function-crud-lifecycle`, `invoke-sync-payload`, `invoke-async-event`, `function-url-invoke`, `layer-invoke`, `update-function-code`, `esm-sqs-lifecycle`, `list-functions-after-create`, `get-function-code-location`, `update-config-layer-catalog` | — |
 | API Gateway | `rest-api-crud-lifecycle`, `proxy-integration-lifecycle`, `deployment-stage-lifecycle`, `stage-http-invoke`, `terraform-refresh-destroy` | — |
 | Secrets Manager | `secret-crud-lifecycle`, `get-secret-value`, `secret-tags` | — |
@@ -573,7 +573,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 | RDS | `db-instance-lifecycle`, `db-proxy-tcp-connect` | — |
 | VPC | `vpc-subnet-sg-lifecycle`, `lambda-vpc-proxy-reachability`, `interface-vpc-endpoint-lifecycle`, `nat-gateway-lifecycle`, `network-acl-lifecycle`, `igw-route-table-gateway-endpoint` | — |
 | EC2 compute | `describe-availability-zones`, `instance-metadata-lifecycle`, `instance-ssh-sidecar`, `ec2-ssm-session-control`, `ec2-ssm-data-channel-handshake`, `ec2-ssm-plugin-streaming`, `autoscaling-launch-template-group`, `ebs-volume-attach-lifecycle`, `ec2-keypair-lifecycle`, `ec2-describe-images`, `ec2-launch-template-lifecycle` | — |
-| IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle` | — |
+| IAM | `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy`, `list-roles-after-create`, `policy-tags-lifecycle`, `role-tags-lifecycle`, `missing-role` | — |
 | KMS | `cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip` | — |
 | Route 53 | `hosted-zone-record-lifecycle`, `cname-record-upsert`, `delete-empty-hosted-zone` | — |
 | ACM | `certificate-request-describe-list`, `certificate-client-token-idempotency`, `certificate-tags-delete` | — |

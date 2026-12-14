@@ -339,10 +339,10 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 
 | Service | Command | Default scenarios |
 | --- | --- | --- |
-| DynamoDB | `simulith verify dynamodb --skip-aws` | 6 |
-| SQS | `simulith verify sqs --skip-aws` | 13 |
-| SSM | `simulith verify ssm --skip-aws` | 10 |
-| S3 | `simulith verify s3 --skip-aws` | 10 |
+| DynamoDB | `simulith verify dynamodb --skip-aws` | 7 |
+| SQS | `simulith verify sqs --skip-aws` | 14 |
+| SSM | `simulith verify ssm --skip-aws` | 11 |
+| S3 | `simulith verify s3 --skip-aws` | 11 |
 | Lambda | `simulith verify lambda --skip-aws` | 10 |
 | API Gateway | `simulith verify apigateway --skip-aws` | 5 |
 | Secrets Manager | `simulith verify secretsmanager --skip-aws` | 3 |
@@ -357,7 +357,7 @@ The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`,
 | RDS | `simulith verify rds --skip-aws` | 2 |
 | VPC | `simulith verify vpc --skip-aws` | 6 |
 | EC2 compute | `simulith verify ec2 --skip-aws` | 11 |
-| IAM | `simulith verify iam --skip-aws` | 6 |
+| IAM | `simulith verify iam --skip-aws` | 7 |
 | KMS | `simulith verify kms --skip-aws` | 2 |
 | Route 53 | `simulith verify route53 --skip-aws` | 3 |
 | ACM | `simulith verify acm --skip-aws` | 3 |

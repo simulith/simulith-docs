@@ -67,7 +67,7 @@ Panel **`/iam`**: load role by name, inspect trust policy and attached managed p
 ## Verify
 
 ```bash
-simulith verify iam --skip-aws          # Simulith-only smoke (6 scenarios)
+simulith verify iam --skip-aws          # Simulith-only smoke (7 scenarios)
 simulith verify iam                     # AWS parity (roles, policies, ListRoles)
 simulith verify iam --filter rds-proxy  # subset by scenario name prefix
 ```

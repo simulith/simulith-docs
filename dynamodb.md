@@ -246,4 +246,4 @@ Service faults use the runtime:
 - `protocol.md` — AWS JSON wire format
 - `smithy-contracts.md` — Smithy model source
 - [compatibility-matrix.md](compatibility-matrix.md) — public operation × verify coverage matrix
-- [compatibility.md](compatibility.md) — `simulith verify dynamodb` (default 6 scenarios; extended ListTables/DeleteTable/GSI/conditional/`streams` via `--filter`)
+- [compatibility.md](compatibility.md) — `simulith verify dynamodb` (default 7 scenarios; extended ListTables/DeleteTable/GSI/conditional/`streams` via `--filter`)
