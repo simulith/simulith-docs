@@ -10,7 +10,7 @@ Public mirror of Simulith **user documentation** and **runnable examples**.
 
 > **Source of truth:** the private `simulith/simulith` monorepo (`runtime/docs/`, `runtime/examples/`). This repository is a **read-only mirror** — do not edit here; changes are synced from release tags.
 
-Generated from monorepo commit `cbd48c1` on 2026-12-14.
+Generated from monorepo commit `68ed853` on 2026-12-15.
 
 ## Start here
 
@@ -21,6 +21,7 @@ Generated from monorepo commit `cbd48c1` on 2026-12-14.
 | [Service depth tiers](service-depth-tiers.md) | Runnable vs IaC vs sidecar — all **24** matrix areas |
 | [Docker](docker.md) | Images, volumes, health checks |
 | [Console](console.md) | Web GUI at `:9080` |
+| [Console workshop](console-workshop.md) | Per-service manual tutorial (all panels) |
 
 ## Tools & IaC
 

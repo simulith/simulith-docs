@@ -4,6 +4,8 @@ Web GUI for local Simulith — health, seed/reset, and **service panels** for Dy
 
 For first-time runtime onboarding, see [quickstart.md](quickstart.md).
 
+**Manual UX workshop (per service):** [console-workshop.md](console-workshop.md).
+
 **Console vs runtime vs AWS Console:** the **Service panels** table below is the **product contract** for the web UI. API coverage and `simulith verify` live in [compatibility-matrix.md](compatibility-matrix.md). **AWS Management Console alignment**, open T2 gaps, and panel-by-panel audit: console-parity-overview.md.
 
 ---

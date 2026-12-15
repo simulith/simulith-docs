@@ -131,7 +131,7 @@ Best for **exploration**, demos, and users who prefer a GUI.
 4. **Lambda panel:** list, config, invoke with JSON — sync invoke needs `node`/`python3` on the runtime host PATH — [lambda.md](lambda.md)
 5. Optional: **Verify** panel — import compatibility JSON from CI
 
-Walkthrough: [console.md — Quick run](console.md#quick-run-docker). UI gaps vs AWS Console: [console.md](console.md).
+Walkthrough: [console.md — Quick run](console.md#quick-run-docker). **Per-service UX workshop:** [console-workshop.md](console-workshop.md). UI gaps vs AWS Console: console-parity-overview.md.
 
 ### 2. AWS CLI
 
