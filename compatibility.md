@@ -8,6 +8,12 @@ The service list is in [compatibility-matrix.md](compatibility-matrix.md) (twent
 
 Before closing a runtime story that changes HTTP behavior or verify scenarios, run **full parity** (no `--skip-aws`) against a **sandbox AWS account** and archive the JSON report in the feature package. CI runs **`--skip-aws` only** — see .
 
+### Recorded AWS fixtures (SQS pilot)
+
+`simulith verify sqs --record-fixtures runtime/testdata/parity-fixtures/sqs` stores the normalized AWS body of each scenario that already compares responses (queue URL, attributes, receive, tags). Queue-name timestamps (`simulith-verify-<unix>-`) are stripped. `--replay-fixtures` runs the same scenarios against Simulith only and diffs those files. It does not call AWS.
+
+CI (`ci-verify-smoke.sh` and the Docker smoke) runs replay when that directory contains `*.json`. Until a P-dev recording is committed, the step prints a skip line. Record with `runtime/scripts/record-sqs-fixtures.sh` on a sandbox account. Files produced by the dual-Simulith unit test use `"source": "stand-in"` and must not be committed as AWS evidence. A replay report uses `"mode": "replay"`.
+
 Verify scenarios are **integration tests**: when a service needs others (e.g. API Gateway → Lambda, Lambda → SQS), scenarios **create minimal fixtures, compare both sides, then delete on AWS and Simulith** — same doc § Cross-service integration.
 
 ## Commands
@@ -329,13 +335,13 @@ Verify deletes each `simulith-verify-*` function on Simulith via **DeleteFunctio
 
 ## Continuous integration (GitHub Actions)
 
-Every pull request and push to `main`/`master` runs the **`Parity smoke`** job in `.github/workflows/ci.yml` (alongside runtime unit tests).
+Pull requests and pushes to `main`/`master` that touch `runtime/` run the **`Parity smoke`** job in `.github/workflows/ci.yml` (alongside runtime unit tests). The job does not always run every service. `runtime/scripts/ci-affected-services.mjs` sets `VERIFY_SERVICES` from the diff: one service runs that verify, and a change under the runtime, `protocol`, `state`, `contracts`, `cmd/`, or `go.mod`/`go.sum` runs the full list below. Unset `VERIFY_SERVICES` still means the full list (local runs).
 
-A separate, non-required workflow clones three pinned open-source repositories and runs their integration tests against port 4566. See [External benchmarks](external-benchmarks.md).
+The same diff selects per-service benchmark catalogs (`BENCHMARK_SERVICES`) for the **Per-service benchmarks** job. A Dockerfile or `ci.yml` change runs every verify and does not fan out those catalogs. The three-repo workflow is unchanged: it clones pinned open-source repositories when `runtime/benchmarks/external/**` changes. See [External benchmarks](external-benchmarks.md).
 
 ### What runs
 
-The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`, then runs **Simulith-only verify smoke** (`--skip-aws`) for:
+The job builds `simulith`, seeds local state, starts the HTTP server on `:4566`, then runs **Simulith-only verify smoke** (`--skip-aws`) for the selected services. The full catalog is:
 
 | Service | Command | Default scenarios |
 | --- | --- | --- |
@@ -417,11 +423,26 @@ Optional extended DynamoDB report:
 VERIFY_DDB_EXTENDED=true SIMULITH_BIN=./bin/simulith bash ./scripts/ci-verify-smoke.sh
 ```
 
+### AWS parity (nightly, real AWS)
+
+Separate from PR smoke: `.github/workflows/aws-parity-nightly.yml` runs daily (07:00 UTC) and on **`workflow_dispatch`**. It assumes an IAM role in the **sandbox account** through GitHub OIDC (no access keys in secrets), then runs `scripts/ci-verify-aws-parity.sh` — the same service catalog as CI smoke but **without** `--skip-aws` (`mode: parity` in JSON).
+
+| Item | Detail |
+| --- | --- |
+| Account | `524718442164` (`simulith-sandbox`) |
+| Infra | `infrastructure/sandbox-parity/README.md` |
+| Repository variables | `AWS_PARITY_ROLE_ARN`, `SIMULITH_VERIFY_LAMBDA_ROLE_ARN` |
+| Artifacts | `parity-*.json` / `parity-*.html` under `runtime/artifacts/` |
+
+The OIDC trust policy allows only `repo:simulith/simulith:ref:refs/heads/master`, so the workflow file must be on **`master`** before assume-role works. Development parity before close remains **P-dev** on a developer machine (`dev-aws-parity-verify.md`).
+
+The nightly **fails only when a gate service is not clean** (scenario failure or `cleanupFailed`). Gate services are the runs that were clean against the sandbox on 2026-12-15: DynamoDB (default filter), SQS, SSM, S3, Secrets Manager, SES, SNS, EventBridge, CloudWatch dashboards, IAM, and the Simulith-only cost check. Every other service in the catalog still runs and is uploaded. Those rows are **report-only**: known product gaps (response fields, eventual consistency, API throttling) and the extended DynamoDB filter. They show up as `::warning::` annotations and in `artifacts/parity-summary.md`. They do not fail the job, so a regression in a gate service stays visible. Set `PARITY_STRICT=true` to fail on any dirty report. Promote a service back to `gate` in `runtime/scripts/ci-verify-aws-parity.sh` after its scenarios are clean.
+
 Inspect JSON: `simulith report -i artifacts/verify-dynamodb.json`
 
 ### Docker Compose verify
 
-The **`Parity smoke (Docker)`** job in `.github/workflows/ci.yml` validates the **shipped runtime Docker image**: Compose builds and starts Simulith on `:4566`, seeds state in a one-off container, then runs the same **verify smoke** commands from a host-built CLI (`--skip-aws`). No manual `simulith start` step.
+The **`Parity smoke (Docker)`** job in `.github/workflows/ci.yml` validates the **shipped runtime Docker image**: Compose builds and starts Simulith on `:4566`, seeds state in a one-off container, then runs verify smoke from a host-built CLI (`--skip-aws`). No manual `simulith start` step. On a pull request it runs when the packaging changed (`runtime/Dockerfile*`, compose files, `cmd/`, `go.mod`/`go.sum`, `nodejs/`); a push to `master` runs it when the runtime area is already in the diff. `VERIFY_SERVICES` limits commands to the Docker subset (DynamoDB, SQS, SSM, S3, Lambda, API Gateway, Secrets Manager). RDS stays on the host job.
 
 | Service | Artifact |
 | --- | --- |
