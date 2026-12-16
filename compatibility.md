@@ -12,7 +12,7 @@ Before closing a runtime story that changes HTTP behavior or verify scenarios, r
 
 `simulith verify sqs --record-fixtures runtime/testdata/parity-fixtures/sqs` stores the normalized AWS body of each scenario that already compares responses (queue URL, attributes, receive, tags). Queue-name timestamps (`simulith-verify-<unix>-`) are stripped. `--replay-fixtures` runs the same scenarios against Simulith only and diffs those files. It does not call AWS.
 
-CI (`ci-verify-smoke.sh` and the Docker smoke) runs replay when that directory contains `*.json`. Until a P-dev recording is committed, the step prints a skip line. Record with `runtime/scripts/record-sqs-fixtures.sh` on a sandbox account. Files produced by the dual-Simulith unit test use `"source": "stand-in"` and must not be committed as AWS evidence. A replay report uses `"mode": "replay"`.
+CI (`ci-verify-smoke.sh` and the Docker smoke) replays `runtime/testdata/parity-fixtures/sqs/*.json`. Those files were recorded on the sandbox account (`"source": "aws"`). Re-record with `runtime/scripts/record-sqs-fixtures.sh` when the compared SQS responses change. Files produced by the dual-Simulith unit test use `"source": "stand-in"` and must not be committed as AWS evidence. A replay report uses `"mode": "replay"`. Comparison ignores the account id inside queue URLs.
 
 Verify scenarios are **integration tests**: when a service needs others (e.g. API Gateway → Lambda, Lambda → SQS), scenarios **create minimal fixtures, compare both sides, then delete on AWS and Simulith** — same doc § Cross-service integration.
 
