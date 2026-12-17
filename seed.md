@@ -26,7 +26,7 @@ simulith seed [--config path] [--file path] [--no-reset]
 | SQS | queue `demo-queue` | One message `hello from seed` |
 | SSM | `/app/demo/api-url`, `/app/demo/env` | String parameters for local app config |
 | S3 | bucket `demo-bucket` | `readme.txt`, `config/app.json`; **notification** → `demo-fn` on `uploads/` prefix |
-| Lambda | function `demo-fn` | Node.js echo handler; ESM to `demo-queue`; **S3 ObjectCreated** target for `demo-bucket` |
+| Lambda | function `demo-fn` | Node.js echo handler; SQS ESM to `demo-queue` seeded **disabled** (enable on Lambda Triggers or with the AWS API to start polling); **S3 ObjectCreated** target for `demo-bucket` |
 | API Gateway | REST API `demo-api` (`demoapi001`) | Stage `dev` → `{proxy+}` AWS_PROXY to `demo-fn` |
 | Secrets Manager | secret `demo-secret` | Plain `SecretString` `hello from seed` |
 | EventBridge | rule `demo-rule` | `rate(5 minutes)` → Lambda target `demo-fn` |
@@ -160,7 +160,8 @@ More CLI examples: [aws-cli-examples.md](aws-cli-examples.md#seeded-data). SDK: 
         "uuid": "seed-esm-demo-fn-demo-queue",
         "functionName": "demo-fn",
         "eventSourceArn": "arn:aws:sqs:us-east-1:000000000000:demo-queue",
-        "batchSize": 10
+        "batchSize": 10,
+        "enabled": false
       }
     ]
   }
@@ -176,7 +177,7 @@ Notes:
 - **`ssm.parameters`** — `name`, `type`, `value` required; `version` (default 1), `lastModified` (default now UTC), `tags`, `dataType` optional. Applied via store layer (not HTTP PutParameter).
 - **`s3.buckets`** — `name` required; optional `objects` with `key`, `body`, optional `contentType`; optional `notification.lambdaFunctionConfigurations` with `functionName` or `lambdaFunctionArn`, `events` (default `s3:ObjectCreated:*`), optional `filterPrefix` / `filterSuffix`, optional `id`. Notification applied **after** Lambda functions in the fixture (store layer).
 - **`lambda.functions`** — `name`, `handlerSource` (Node.js module body) required; zip built at apply time and written under `LambdaDataDir`. Optional `runtime`, `handler`, `role`, `timeout`, `memorySize`, `environment`.
-- **`lambda.eventSourceMappings`** — `uuid`, `functionName`, `eventSourceArn` (SQS ARN) required; target queue must exist in fixture (apply after SQS). Optional `batchSize`, `enabled`.
+- **`lambda.eventSourceMappings`** — `uuid`, `functionName`, `eventSourceArn` (SQS ARN) required; target queue must exist in fixture (apply after SQS). Optional `batchSize`, `enabled` (default `true`). The built-in profile sets `"enabled": false` on `demo-fn` → `demo-queue` so Seed does not start the SQS poller.
 - **`apigateway.restApis`** — `id`, `name` required; optional `description`, `proxyFunction` (default `demo-fn`), `stageName` (default `dev`). Seeds `{proxy+}` AWS_PROXY integration and deployment.
 - **`secretsmanager.secrets`** — `name`, `secretString` required; optional `description`, `createdAt`. Applied via store layer with fixed seed suffix/version for idempotent apply.
 - **`eventbridge.rules`** — `name`, `scheduleExpression` (`rate(...)` / `cron(...)`) required; optional `state` (default `ENABLED`), `description`, `eventBusName`, `createdAt`. Targets: `id` required; `functionName` (resolved to Lambda ARN; function must exist) or `arn`; optional `input`. Applied **after** Lambda.

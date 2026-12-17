@@ -115,7 +115,7 @@ Mentally check (or note issues):
 
 **Goal:** Queue, send, and receive messages.
 
-**After seed:** `demo-queue` with one message.
+**After seed:** `demo-queue` with one message. The `demo-fn` event source mapping is **disabled**, so Send and Receive on this queue are not drained by the Lambda poller.
 
 **Steps (seed)**
 
@@ -200,7 +200,7 @@ Mentally check (or note issues):
 1. **Lambda** → **Functions** tab → `demo-fn`.
 2. **Test** → JSON `{"key":"console"}` → **Invoke** → response visible.
 3. **Configuration** — change timeout (e.g. 10 s) → save.
-4. **Triggers** — confirm ESM to `demo-queue`.
+4. **Triggers** — the mapping to `demo-queue` is present and **Disabled**. Leave it disabled while you use SQS §2. To have `demo-fn` poll the queue, delete that mapping and **Add trigger** with **Enabled** checked, or create an enabled mapping with the AWS API (`aws lambda create-event-source-mapping --function-name demo-fn --event-source-arn arn:aws:sqs:us-east-1:000000000000:demo-queue --enabled`).
 5. **Monitor** — metrics/alarms (may be empty; no fatal error).
 
 **Extra**

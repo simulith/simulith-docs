@@ -303,7 +303,7 @@ aws s3 cp ./local.txt s3://my-bucket/in/local.txt --endpoint-url $ENDPOINT
 
 ## Default seed (`demo-fn`)
 
-After `simulith seed` or Console **Seed demo data**, function **`demo-fn`** (Node.js 20.x echo handler) and an SQS event source mapping to `demo-queue` are loaded. Fixture format: [seed.md](seed.md).
+After `simulith seed` or Console **Seed demo data**, function **`demo-fn`** (Node.js 20.x echo handler) and an SQS event source mapping to `demo-queue` are loaded. The mapping is **disabled**, so the poller does not consume `demo-queue` until you enable it (Console Lambda **Triggers**, or delete and `create-event-source-mapping --enabled`). Fixture format: [seed.md](seed.md).
 
 ```bash
 aws lambda get-function --function-name demo-fn \
