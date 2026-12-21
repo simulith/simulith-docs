@@ -17,30 +17,62 @@ Step-by-step guide to exercise the **Simulith Console** as an end user. Each shi
    # Local build
    docker compose -f docker-compose.all-in-one.yml up --build
 
-   # Published image (pin a release tag, e.g. 0.405.1)
-   SIMULITH_VERSION=0.405.1 docker compose -f docker-compose.all-in-one.published.yml pull
-   SIMULITH_VERSION=0.405.1 docker compose -f docker-compose.all-in-one.published.yml up -d
+   # Published image (pin a release tag, e.g. 0.406.0)
+   SIMULITH_VERSION=0.406.0 docker compose -f docker-compose.all-in-one.published.yml pull
+   SIMULITH_VERSION=0.406.0 docker compose -f docker-compose.all-in-one.published.yml up -d
+
+   # EC2 launch (§13), RDS seed, and Postgres sidecars need host Docker — add sidecar overlay:
+   SIMULITH_VERSION=0.406.0 docker compose \
+     -f docker-compose.all-in-one.published.yml \
+     -f docker-compose.all-in-one.sidecar.yml pull
+   SIMULITH_VERSION=0.406.0 docker compose \
+     -f docker-compose.all-in-one.published.yml \
+     -f docker-compose.all-in-one.sidecar.yml up -d
    ```
+
+   **EC2 launch (section 13), RDS seed, and Postgres sidecars** need **Docker** on the Simulith runtime host `PATH`. In the default all-in-one container, mount the host `docker.sock` so `RunInstances` can start sidecars (see [docker.md](docker.md) and [ec2.md](ec2.md#ec2-ssh-sidecar)).
+
+   **Pre-pull OpenSSH on that host** before the first EC2 launch (avoids `lscr.io` rate limits on `docker run`):
+
+   ```bash
+   docker pull "${SIMULITH_EC2_SSH_IMAGE:-lscr.io/linuxserver/openssh-server:latest}"
+   ```
+
+   **After upgrading** to **0.406.0** or newer from an older image, run **Seed demo data** once so the fixture includes **`demo-ec2-sg`** (tcp/22 for EC2 SSH sidecar). Older seeds only had **`demo-postgres-sg`** (5432) — EC2 **Launch** will warn or fail RunInstances until you re-seed. See [seed.md](seed.md).
 
 2. Open **http://localhost:9080**.
 3. On the **Dashboard**, confirm **Connected** (top bar; repeats `/runtime/health` only — it does **not** refresh panel data).
-4. Click **Seed demo data** (tables, queues, `demo-fn`, `demo-api`, etc. — see [seed.md](seed.md)).
+4. Click **Seed demo data** (tables, queues, `demo-fn`, `demo-api`, VPC/RDS fixtures when Docker is available, etc. — see [seed.md](seed.md)). Seed does **not** create CloudFormation stacks.
 5. After **Reset local state**, run **Seed demo data** again before other panels (reset wipes APIs, queues, and functions).
 6. Optional: keep **Request Inspector** open in another tab to watch `/runtime` proxy traffic.
 
 ### Suggested order (first full pass after seed)
 
-DynamoDB **§1** → SQS **§2** → SSM **§3** → S3 **§4** → Lambda **§5** (leave SQS trigger **Disabled** until you finish §2) → API Gateway **§6** → Secrets **§7** → EventBridge **§8** → **invoke `demo-fn` once** → CloudWatch **§9** (seed log group) → Cognito **§10** → SES **§11** → SNS **§12** → remaining index panels.
+DynamoDB **section 1** → SQS **section 2** → SSM **section 3** → S3 **section 4** → Lambda **section 5** (leave SQS trigger **Disabled** until you finish section 2) → API Gateway **section 6** → Secrets **section 7** → EventBridge **section 8** → **invoke `demo-fn` once** → CloudWatch **section 9** (seed log group) → Cognito **section 10** → SES **section 11** → SNS **section 12** → remaining index panels.
 
 Cross-service flows:
 
 | Flow | Why |
 | --- | --- |
-| **§2 + §5** | Queue exercises vs optional **Enabled** SQS trigger |
-| **§5 → §9** | Lambda invoke creates **`/aws/lambda/demo-fn`** logs (View CloudWatch logs link on Test tab) |
-| **§6** | New APIs need deploy + stage before **Test** (**Stage URL**); seed `demo-api` already has stage `dev` |
-| **§9c + §12** | CloudWatch alarm optional **SNS actions** can target seed topic **`demo-alarm`** |
-| **§10 + §11** | Cognito verification codes appear in **SES → Outbox** (in-panel notice) |
+| **sections 2 + 5** | Queue exercises vs optional **Enabled** SQS trigger |
+| **section 5 → section 9** | Lambda invoke creates **`/aws/lambda/demo-fn`** logs (View CloudWatch logs link on Test tab) |
+| **section 6** | New APIs need deploy + stage before **Test** (**Stage URL**); seed `demo-api` already has stage `dev` |
+| **sections 9c + 12** | CloudWatch alarm optional **SNS actions** can target seed topic **`demo-alarm`** |
+| **sections 10 + 11** | Cognito verification codes appear in **SES → Outbox** (in-panel notice) |
+| **sections 13–15** | EC2 **RunInstances** needs a subnet + SSH-capable SG; seed provides **`demo-database-subnet`** + **`demo-ec2-sg`**; RDS **`demo-db`** uses **`demo-postgres-sg`** (not for EC2 launch) |
+| **section 14 → section 13** | Optional lab: create your own VPC/subnet in **section 14** before **Launch instances** instead of using seed networking |
+| **section 21** | No stacks from seed — always **Create stack** in the UI (or CLI) for a first stack |
+
+**Seed networking (after seed, from [seed.md](seed.md))**
+
+| Resource | Name / id | Workshop use |
+| --- | --- | --- |
+| VPC | **`demo-vpc`** (`10.0.0.0/16`) | RDS + EC2 subnet parent |
+| Subnet | **`demo-database-subnet`** | EC2 **Launch** subnet dropdown |
+| Security group | **`demo-postgres-sg`** | tcp **5432** from VPC — **RDS** only; do **not** select for EC2 launch |
+| Security group | **`demo-ec2-sg`** | tcp **22** from VPC — default-friendly for EC2 SSH sidecar (**0.406.0+** seed) |
+| RDS instance | **`demo-db`** | Inspect on **RDS** when Docker applied seed RDS block |
+| CloudFormation | — | **Not seeded** — use **section 21** |
 
 ### UX checklist (repeat for each service)
 
@@ -165,7 +197,7 @@ Gray **Notice** explains Simple vs JSON document mode and Explore filters.
 1. **Create queue** → name `e2e-sqs-…` → **Create queue**.
 2. Send a message → appears in peek/receive after send or within the auto-refresh interval.
 
-**When Lambda polls this queue (§5)**
+**When Lambda polls this queue (section 5)**
 
 If **`demo-fn` → `demo-queue`** trigger is **Enabled**, the runtime drains messages in the background. Peek and approximate counts may look stale until you **change queue and back**, use **Poll for messages**, or wait (~5–10 s on current Console builds with auto-refresh on this tab). A **callout** links to Lambda triggers. Top bar **Refresh** only rechecks **Connected** — not SQS.
 
@@ -241,10 +273,10 @@ If **`demo-fn` → `demo-queue`** trigger is **Enabled**, the runtime drains mes
 1. **Lambda** → **Functions** tab → `demo-fn`.
 2. **Test** tab → JSON `{"key":"console"}` → **Invoke** → response visible.
 3. **Configuration** — change timeout (e.g. 10 s) → save.
-4. **Triggers** tab — seed mapping **`demo-queue`** shows **Disabled** (expected). Finish SQS **§2** before enabling polling.
+4. **Triggers** tab — seed mapping **`demo-queue`** shows **Disabled** (expected). Finish SQS **section 2** before enabling polling.
 5. **Enable SQS trigger (optional lab):** the Console cannot flip an existing mapping to Enabled — **Delete trigger**, then **Add trigger** → queue `demo-queue`, batch size (e.g. 10), check **Enabled** → **Create mapping**. State should show **Enabled**.
 6. With trigger enabled: send a message on **SQS** `demo-queue` → check **Monitor** (invocations) or wait for SQS peek/count auto-refresh; messages leave the queue when processed.
-7. Return to manual SQS exercises: **Delete trigger** and **Add trigger** again with **Enabled** unchecked, or use queue **`e2e-sqs-…`** from §2.
+7. Return to manual SQS exercises: **Delete trigger** and **Add trigger** again with **Enabled** unchecked, or use queue **`e2e-sqs-…`** from section 2.
 8. **Monitor** — metrics/alarms (may be sparse; no fatal error).
 
 **Extra**
@@ -414,7 +446,7 @@ The gray notice explains that **LAST INVOKED** comes from Simulith admin peek (n
 
 **Route:** Sidebar → **CloudWatch** → `/cloudwatch`.
 
-**Prerequisite:** **Seed demo data** after reset. For seed log streams, invoke **`demo-fn`** once on **Lambda → Test** (§5) or use **View CloudWatch logs** link after invoke.
+**Prerequisite:** **Seed demo data** after reset. For seed log streams, invoke **`demo-fn`** once on **Lambda → Test** (section 5) or use **View CloudWatch logs** link after invoke.
 
 **Page layout**
 
@@ -476,7 +508,7 @@ Switching tabs unmounts the other panel — selections on **Logs** do not carry 
 1. **Create alarm** → dialog **Create metric alarm** → **Alarm name** `e2e-alarm-…` → **Create** (metric fields default to `Simulith/Demo` / `Latency` unless you change them).
 2. Toast **`Alarm … created`**; click the alarm row.
 3. Detail panel → **Set state** → choose **`ALARM`** (or OK) → **Set state** → **State** badge updates.
-4. Optional: **SNS actions** on create or detail → pick seed topic **`demo-alarm`** (§12) for ALARM/OK actions.
+4. Optional: **SNS actions** on create or detail → pick seed topic **`demo-alarm`** (section 12) for ALARM/OK actions.
 
 **Success:** `Alarm … created`; manual **Set state** shows **`ALARM`** badge.
 
@@ -585,7 +617,7 @@ Yellow **Notice:** signup codes go to **SES → Outbox** (link in panel).
 1. **SES** → tab **Identities** — row **`demo@simulith.local`** (verified).
 2. Tab **Templates** — **`demo-template`**; optional preview/edit.
 3. Header → **Send test email** → dialog: source identity, To, subject/body or template + JSON data → send → banner **Last send:** …
-4. Tab **Outbox** — captured message rows (also Cognito verification mail from §10).
+4. Tab **Outbox** — captured message rows (also Cognito verification mail from section 10).
 
 **Steps (new identity — e2e)**
 
@@ -606,7 +638,7 @@ Yellow **Notice:** signup codes go to **SES → Outbox** (link in panel).
 
 **Route:** `/sns`.
 
-**After seed:** topic **`demo-alarm`** (used by optional CloudWatch alarm SNS actions in §9c).
+**After seed:** topic **`demo-alarm`** (used by optional CloudWatch alarm SNS actions in section 9c).
 
 **Page layout**
 
@@ -639,68 +671,191 @@ Yellow **Notice:** signup codes go to **SES → Outbox** (link in panel).
 
 ## 13. EC2
 
-**Goal:** Instance (sidecar) and EBS volume.
+**Goal:** Launch an instance (Docker **SSH sidecar** when Docker is available), inspect SSH hints, terminate, and exercise EBS volumes.
 
-**Requires:** **Docker** on the runtime host for **Launch instances**.
+**Route:** `/ec2`.
+
+**Prerequisite:** **Seed demo data** after reset. For **Launch instances**, **Docker** must be on the Simulith runtime host `PATH` (all-in-one: merge **`docker-compose.all-in-one.sidecar.yml`** so the runtime container mounts the host `docker.sock` and runs as `root`). Pre-pull **`SIMULITH_EC2_SSH_IMAGE`** on that host ([ec2.md](ec2.md#ec2-ssh-sidecar)) so the first launch is not blocked by registry **429** rate limits. Without Docker/socket, launch stays disabled or fails — same constraint as RDS seed. See [docker.md](docker.md#compose-layouts).
+
+**After seed (networking — [seed.md](seed.md)):** **`demo-vpc`**, subnet **`demo-database-subnet`**, security groups **`demo-ec2-sg`** (tcp/22) and **`demo-postgres-sg`** (tcp/5432 only). Re-seed after upgrading to **0.406.0+** if **`demo-ec2-sg`** is missing from the **VPC** panel.
+
+**Where things live on the page**
+
+| Area | What you do in the workshop |
+| --- | --- |
+| Page header | **Refresh** (reload instances/volumes/network lists) |
+| Tabs | **Instances** · **Volumes** · **Key pairs** (browser-local demo keys) |
+| **Instances** tab | **Launch instances**, instance table, **Terminate** on selection |
+| Launch dialog | Name, AMI, type, optional key pair, **Subnet**, **Security group**, count → **Launch** |
+| Yellow **Notice** (launch dialog) | Shown when the selected SG ingress does **not** allow **tcp/22** — sidecar SSH will not start; see [ec2.md](ec2.md#ec2-ssh-sidecar) |
+
+The Console pre-selects **`demo-ec2-sg`** when present and ingress allows SSH; otherwise the first SSH-capable group, or empty (**—**).
+
+**Networking path A — seed (recommended for first pass)**
+
+1. Sidebar → **EC2** → **Instances** tab.
+2. **Launch instances** — dialog opens; confirm **Subnet** lists **`demo-database-subnet`** (or another seeded subnet).
+3. **Security group** → **`demo-ec2-sg`**. Do **not** use **`demo-postgres-sg`**: ingress is **5432** only; the UI shows *security group ingress does not allow tcp/22 (required for SSH sidecar)* and **RunInstances** fails when Docker tries to start the sidecar.
+4. Name `e2e-ec2-…` → leave AMI/type defaults → **Launch**.
+5. Toast **`Launched … instance(s)`**; row shows `i-…` in **running** (or **pending** briefly).
+6. Select instance → copy the **SSH (local)** command from the detail panel (**Copy** button; tooltip **Copied** after click). Host is usually `127.0.0.1`; user `ec2-user`; password `simulith` (local dev only) — see [ec2.md](ec2.md#ec2-ssh-sidecar).
+7. **Terminate** → confirm (or run the **After launch — SSH smoke test** below first).
+
+### After launch — SSH smoke test
+
+Confirm the Docker **SSH sidecar** is reachable from your workstation before you tear the instance down.
+
+**Prerequisites**
+
+| Check | Why |
+| --- | --- |
+| Instance **running** (or **pending** → **running**) | **SSH (local)** row appears only when `publicIp` and `sshPort` are set |
+| **Sidecar compose** on the runtime host | Merge **`docker-compose.all-in-one.sidecar.yml`** so the hub/runtime container can start OpenSSH via the host Docker socket — [docker.md](docker.md#compose-layouts) |
+| Security group allows **tcp/22** | e.g. **`demo-ec2-sg`** on seed; otherwise the sidecar does not publish SSH — [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar) |
 
 **Steps**
 
-1. Recommended: create VPC/subnet in [VPC](#14-vpc) first if **Launch** needs a subnet.
-2. **EC2** → **Instances** tab → **Launch instances**.
-3. Name `e2e-ec2-…` → subnet **`demo-database-subnet`** (or your test subnet) → security group **`demo-ec2-sg`** (after seed) or **—** (none — allowed when the group has no ingress rules). Avoid **`demo-postgres-sg`**: it only opens **5432** and **RunInstances** rejects it when Docker starts the SSH sidecar.
-4. **Launch**.
-5. Wait for toast `Launched … instance(s)` and id `i-…`.
-6. Read **SSH** hint if shown.
-7. **Terminate** the test instance.
-8. **Volumes** tab → **Create volume** → **Attach** / **Detach** → **Delete** (per UI).
+1. Sidebar → **EC2** → **Instances** → select the instance you launched (path **A** or **B** above).
+2. Detail panel → read **SSH (local)** (`ssh -p <port> ec2-user@<host>`). **`host`** is the instance `publicIp` (local sidecar: **`127.0.0.1`**). **`user`** is always **`ec2-user`**; password **`simulith`** when the client asks (not shown in the UI — [ec2.md](ec2.md#ec2-ssh-sidecar)).
+3. Click **Copy** next to the command (button label **Copy**).
+4. On the **same machine that runs Simulith** (all-in-one: your laptop; split compose: the host that owns `docker.sock`), open a terminal and paste the command.
 
-**Success:** Instance id visible; volume in list.
+**Windows (OpenSSH client — PowerShell or Command Prompt)**
 
-**UX:** Without Docker, is the button disabled with an explanation? Session Manager is **not** in Console — CLI only ([ec2.md](ec2.md)).
+Replace `<PORT>` with the port from the Console row (not a fixed number):
+
+```powershell
+ssh -p <PORT> ec2-user@127.0.0.1
+```
+
+First connect may prompt to trust the host key — answer **yes**. At **password:** enter **`simulith`**.
+
+**macOS / Linux** — same command shape as the Console **SSH (local)** row; password **`simulith`** when prompted.
+
+**Expected outcome**
+
+| Check | Expected |
+| --- | --- |
+| SSH session | Shell as **`ec2-user`** inside the OpenSSH sidecar container |
+| Quick command | `hostname` or `pwd` returns without error |
+| Wrong SG / no Docker | No **SSH (local)** row, or connection refused / timeout — fix compose + **`demo-ec2-sg`**, re-launch |
+
+**Cleanup — Terminate**
+
+1. **EC2** → **Instances** → select the instance → **Terminate** → confirm.
+2. Toast / panel copy: Terminate stops the **SSH sidecar container** and removes instance metadata.
+3. Optional: tab **Volumes** → detach/delete lab volumes (see **Steps (EBS — Volumes tab)** below).
+
+**Networking path B — fresh VPC/subnet (optional lab)**
+
+Use when you want to avoid seed subnets or practice **section 14** before EC2:
+
+1. Complete **section 14** **Steps (create VPC + subnet)** (or **Create network** wizard).
+2. Return to **EC2** → **Launch instances** → pick your new subnet.
+3. **Security group** → **`demo-ec2-sg`** still works if it shares **`demo-vpc`**; for a **new** VPC, pick **—** (no SG / empty ingress — allowed) or create a group with tcp/22 in **VPC** first.
+
+**Steps (EBS — Volumes tab)**
+
+1. Tab **Volumes** → **Create volume** → size/AZ → **Create**.
+2. With a **running** instance (from launch above): **Attach** → pick instance/device → **Detach** when done.
+3. **Delete** empty volume per UI.
+
+**Success**
+
+| Check | Expected |
+| --- | --- |
+| Launch (Docker + **`demo-ec2-sg`**) | `Launched …`; instance id; SSH hint |
+| Wrong SG (**`demo-postgres-sg`**) | Warning notice; launch error if submitted |
+| Volume lab | Volume row; attach/detach without fatal error |
+
+**Automated e2e (`13-ec2`):** Section **`13-ec2`** runs **before** **`14-vpc`** in `workshop-sections.ts` and calls **`createVpcAndSubnet`** (Create VPC + Create subnet) so launch always has network context — **not** the manual doc order (section 14 before section 13). Manual workshop: use seed path **A** or do section 14 first for path **B**. E2e does not explicitly select **`demo-ec2-sg`** (relies on default subnet + Console SG defaulting). Isolated EC2 coverage: `panel-depth-batch2` spec.
+
+**UX:** Is **Launch instances** disabled with a clear reason when Docker is missing? Is the **tcp/22** warning visible before **Launch**? Session Manager is **not** in Console — CLI only ([ec2.md](ec2.md)).
 
 ---
 
 ## 14. VPC
 
-**Goal:** VPC, subnet, and security group.
+**Goal:** Inspect seeded VPC networking metadata and create VPC/subnet (and optional security groups) for EC2/RDS labs.
 
-**After seed:** `demo-vpc`, `demo-database-subnet`, `demo-postgres-sg`.
+**Route:** `/vpc`.
 
-**Steps (seed)**
+**After seed ([seed.md](seed.md)):** **`demo-vpc`** (`10.0.0.0/16`), **`demo-database-subnet`**, **`demo-postgres-sg`** (5432), **`demo-ec2-sg`** (22). No Internet gateway/NAT wizard parity — metadata + rules only; full edge networking → [vpc.md](vpc.md) / Terraform.
 
-1. **VPC** — confirm seed rows.
+**Page layout**
 
-**Steps (create)**
+| Area | What you do |
+| --- | --- |
+| Page header | **Create VPC**, **Create subnet**, **Create network** (wizard), **Refresh** |
+| Tables | VPCs, subnets, security groups (select row for ingress/egress detail) |
 
-1. **Create VPC** → tag name `e2e-vpc-…` → **Create** → `VPC vpc-… created`.
-2. Or **Create network** (wizard) → name + optional subnet → **Create** → `Network created …`.
+**Steps (seed — inspect)**
 
-**Success:** Named rows in the table.
+1. Sidebar → **VPC**.
+2. **VPCs** — row tag **`demo-vpc`**, CIDR `10.0.0.0/16`.
+3. **Subnets** — **`demo-database-subnet`**, same VPC.
+4. **Security groups** — open **`demo-postgres-sg`** → ingress **5432**; open **`demo-ec2-sg`** → ingress **22** (used by **section 13** launch).
 
-**UX:** Is wizard vs Create VPC clear? (Real IGW/NAT → Terraform.)
+**Steps (create VPC + subnet — workshop / e2e-style)**
+
+1. **Create VPC** → **Name tag** `e2e-vpc-…` → **Create** → toast **`VPC vpc-… created`**.
+2. **Create subnet** → parent VPC (new or **`demo-vpc`**) → **Name tag** `e2e-sub-…` → **Create** → **`Subnet created`**.
+3. Optional: **Create security group** → add ingress **tcp 22** if you will launch EC2 in this VPC without **`demo-ec2-sg`**.
+
+**Steps (Create network wizard — optional)**
+
+1. **Create network** → name + optional subnet CIDR → **Create** → **`Network created …`** (VPC + subnet in one step).
+
+**Success:** Seed names visible; create toasts as above; new subnet appears in EC2 **Launch** subnet dropdown after **Refresh** on EC2.
+
+**Automated e2e (`14-vpc`):** **Create VPC** only (name fill) — runs **after** **`13-ec2`**, so e2e creates VPC twice (once inside section 13 chain, once in section 14). Manual order: section 14 first when using path **B** in section 13.
+
+**UX:** Is **Create network** vs **Create VPC** distinguishable? Are seed SG names (**`demo-ec2-sg`** / **`demo-postgres-sg`**) easy to tell apart?
 
 ---
 
 ## 15. RDS
 
-**Goal:** Postgres instance and proxies.
+**Goal:** Inspect seeded Postgres sidecar and optionally **Create database** lab instance; skim DB Proxies tab.
 
-**Requires:** **Docker** on the runtime host.
+**Route:** `/rds`.
 
-**After seed:** `demo-db` (if seed did not skip RDS).
+**Requires:** **Docker** on the Simulith runtime host for seed **`demo-db`** and for **Create database**. Without Docker, seed skips RDS with a warning ([seed.md](seed.md)) — other seed data still loads.
 
-**Steps (seed)**
+**After seed (when Docker available):** instance **`demo-db`** — Postgres 15, DB name **`demoapp`**, master user **`demoapp`** / password **`local-dev-password`** (fixture in seeds/default.json).
 
-1. **RDS** → **DB instances** → `demo-db` — status, endpoint `127.0.0.1:…`.
+**Page layout**
 
-**Steps (create)**
+| Area | What you do |
+| --- | --- |
+| Page header | **Create database**, **Refresh** |
+| Tabs | **DB instances** · **DB Proxies** |
+| Instance detail | Status, engine, **Endpoint** host/port on `127.0.0.1` (mapped port) |
 
-1. **Create database** → id `e2edb…`, strong password → **Create** (~1 min).
-2. **DB Proxies** tab — list; create a test proxy if the UI offers it.
+**Steps (seed — `demo-db`)**
 
-**Success:** `Database … created`.
+1. Sidebar → **RDS** → tab **DB instances**.
+2. Click **`demo-db`** — confirm **available** (or **creating** briefly right after seed).
+3. Note **Endpoint** (`127.0.0.1:…`) — connect with any Postgres client against the mapped port ([rds.md](rds.md)).
+4. Understand **`demo-db`** was created in the seed fixture using VPC **`demo-vpc`** / **`demo-postgres-sg`** (not via Console UI).
 
-**UX:** If Docker was missing, did seed warn and does the panel explain missing `demo-db`?
+**Steps (create — E2E lab)**
+
+1. **Create database** → **DB instance identifier** `e2edb…` (or `e2ews…` style) → **Master password** (strong) → **Create**.
+2. Wait up to ~1 min — toast **`Database … created`**; new row in table.
+3. Tab **DB Proxies** — list seed **`demo-rds-proxy-role`** context; create a test proxy only if you are extending IAM/RDS labs (optional).
+
+**Success**
+
+| Check | Expected |
+| --- | --- |
+| Seed + Docker | **`demo-db`** listed with endpoint |
+| Seed without Docker | No **`demo-db`**; Dashboard seed warning in runtime logs |
+| Create lab | **`Database … created`** |
+
+**Automated e2e (`15-rds`):** **Create database** only (identifier + password) — does not assert **`demo-db`** seed row.
+
+**UX:** If **`demo-db`** is missing, is it obvious Docker was required at seed time? Does **Create database** explain Docker when launch fails?
 
 ---
 
@@ -806,24 +961,48 @@ Yellow **Notice:** signup codes go to **SES → Outbox** (link in panel).
 
 ## 21. CloudFormation
 
-**Goal:** Stacks and template.
+**Goal:** Create a minimal stack from the Console, inspect events/resources/template, then delete.
 
-**Steps**
+**Route:** `/cloudformation`.
 
-1. **CloudFormation** — if no stacks yet, create one:
-2. **Create stack** → name `E2eStack…`, minimal JSON template:
+**After seed:** **No stacks** — seed does not apply CloudFormation fixtures ([seed.md](seed.md)). You always start empty until **Create stack** (or CLI / Serverless deploy elsewhere — [cloudformation.md](cloudformation.md)).
 
-   ```json
-   {"Resources":{"Wait":{"Type":"AWS::CloudFormation::WaitConditionHandle"}}}
-   ```
+**Page layout**
 
-   Parameters `{}` → **Create stack**.
-3. List → events → resources → template.
-4. **Delete stack** for the test stack.
+| Area | What you do |
+| --- | --- |
+| Page header | **Create stack**, **Refresh** |
+| Stack selector | Pick stack → detail panels |
+| Detail | Overview, **Events**, **Resources**, **Template** (JSON view) |
 
-**Success:** `Stack … created`; events reach COMPLETE.
+**Steps (Create stack — required for first visit)**
 
-**UX:** Is the JSON editor usable? Are template errors readable?
+1. Sidebar → **CloudFormation**.
+2. Confirm stack list empty (or ignore unrelated stacks from earlier sessions).
+3. **Create stack** → dialog **Create stack**:
+   - **Stack name** `E2eStack…`
+   - **Template (JSON)** — minimal valid body (same as Playwright workshop):
+
+     ```json
+     {"Resources":{"E2eWait":{"Type":"AWS::CloudFormation::WaitConditionHandle"}}}
+     ```
+
+   - **Parameters (JSON)** `{}`
+4. **Create stack** → toast **`Stack … created`**; status progresses to **CREATE_COMPLETE** (local sync lifecycle).
+5. Select stack → **Events** tab — creation events; **Resources** — `E2eWait` handle; **Template** — JSON matches input.
+6. **Delete stack** on the test stack → confirm → removed from list.
+
+**Success**
+
+| Check | Expected |
+| --- | --- |
+| Create | `Stack … created` |
+| Events | Terminal **CREATE_COMPLETE** |
+| Delete | Stack disappears from selector |
+
+**Automated e2e (`21-cloudformation`):** **Create stack** with the same minimal template (stack name only differs). Does not delete the stack in the same section.
+
+**UX:** Is the JSON editor usable on small templates? Are **ValidateTemplate** / parse errors readable before submit? No designer wizard — JSON only (console-parity-overview.md).
 
 ---
 

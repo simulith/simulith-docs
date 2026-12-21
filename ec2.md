@@ -82,6 +82,14 @@ ssh -p "$PORT" ec2-user@127.0.0.1
 
 **UserData** runs in the container via `sh -c` after boot. Security groups: if ingress is defined, at least one rule must allow **TCP 22** (or all traffic) for local SSH on `127.0.0.1`.
 
+**Registry rate limits:** The first **RunInstances** on a host runs `docker run`, which pulls **`SIMULITH_EC2_SSH_IMAGE`** when the image is not already local (default `lscr.io/linuxserver/openssh-server:latest`). Anonymous registry pulls can return **429 Too Many Requests**; Simulith reports that as a sidecar start failure (same pattern as RDS Postgres image pulls). **Pre-pull on the Simulith runtime host** — the environment where the `docker` CLI runs (bare metal, VM, or DinD):
+
+```bash
+docker pull "${SIMULITH_EC2_SSH_IMAGE:-lscr.io/linuxserver/openssh-server:latest}"
+```
+
+Set **`SIMULITH_EC2_SSH_IMAGE`** to a pinned tag or private mirror when you cannot rely on anonymous `:latest` pulls. Per-AMI overrides still use **`SIMULITH_EC2_AMI_MAP`** for the container reference.
+
 `simulith verify ec2` scenarios **`instance-ssh-sidecar`**, **`ec2-ssm-*`**, and **`autoscaling-launch-template-group`** require Docker on the **Simulith host** (skipped when the sidecar cannot start).
 
 ---
@@ -125,6 +133,8 @@ Volume create/describe/attach/detach/delete on the **EC2** endpoint — **no blo
 ## Console
 
 **EC2** panel — instances (when sidecar runs), **EBS volumes**, attach/detach when metadata allows. **VPC** panel — networking only ([console.md](console.md)).
+
+Workshop walkthrough: [console-workshop.md — section 13, After launch — SSH smoke test](console-workshop.md#after-launch--ssh-smoke-test) (read **SSH (local)** from the instance detail panel, then Terminate).
 
 ---
 

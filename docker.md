@@ -16,7 +16,9 @@ Docker reference for the Simulith runtime. For first-time onboarding, see [quick
 | Use case | Command | Host URLs |
 | --- | --- | --- |
 | **Full product (published images)** | `docker compose -f docker-compose.all-in-one.published.yml up` | Console `http://localhost:9080` only |
+| **Published + Docker sidecars (RDS / EC2)** | `docker compose -f docker-compose.all-in-one.published.yml -f docker-compose.all-in-one.sidecar.yml up -d` | Console `http://localhost:9080`; runtime uses host Docker |
 | Workshop demo (build from repo) | `docker compose -f docker-compose.all-in-one.yml up --build` | Console `http://localhost:9080` only |
+| Workshop + Docker sidecars | `docker compose -f docker-compose.all-in-one.yml -f docker-compose.all-in-one.sidecar.yml up --build` | Same; EC2 launch + RDS seed need socket overlay |
 | Runtime only | `docker compose up --build` | AWS `http://localhost:4566` |
 | Dev Console overlay | `-f docker-compose.yml -f docker-compose.console.yml up --build` | Console `:9080` + runtime `:4566` |
 
@@ -33,7 +35,26 @@ SIMULITH_VERSION=0.1.0 docker compose -f docker-compose.all-in-one.published.yml
 # or omit SIMULITH_VERSION for :latest
 ```
 
+**RDS Postgres sidecars and EC2 SSH sidecars** need the host Docker socket inside the runtime container. Add the sidecar overlay (runs `simulith` as `root` and mounts `docker.sock`):
+
+```bash
+SIMULITH_VERSION=0.406.0 docker compose \
+  -f docker-compose.all-in-one.published.yml \
+  -f docker-compose.all-in-one.sidecar.yml up -d
+```
+
+On **Windows** (Docker Desktop), if the default socket bind fails, edit the overlay host path to `//var/run/docker.sock` (documented in `docker-compose.all-in-one.sidecar.yml`).
+
 Runtime and Console are separate images that share the release version. See release.md.
+
+**Sidecar images (RDS / EC2):** When Docker on the runtime host starts Postgres or OpenSSH sidecars, the first launch may **pull** `postgres:15-alpine` or **`SIMULITH_EC2_SSH_IMAGE`** (default `lscr.io/linuxserver/openssh-server:latest`). Pre-pull on the **host that runs `docker`** to avoid anonymous registry rate limits:
+
+```bash
+docker pull postgres:15-alpine
+docker pull "${SIMULITH_EC2_SSH_IMAGE:-lscr.io/linuxserver/openssh-server:latest}"
+```
+
+Details: [rds.md](rds.md) · [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar).
 
 ## Quick run (runtime only)
 

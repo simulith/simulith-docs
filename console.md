@@ -191,7 +191,7 @@ Failed **parity** scenarios may include optional **`diffDetail`** (`path`, `aws`
 
 **Import flow:** Console → **Verify** → upload one or more JSON files (or paste JSON). Multiple uploads show tabs per service.
 
-**CI artifact URL (ship criteria):** GitHub does not allow unauthenticated browser fetch of artifact URLs. Download the artifact zip from the PR/run **Checks** tab → extract JSON → upload in Console. See [`compatibility.md`](compatibility.md) § CI and [`../../console/README.md`](console.md).
+**CI artifact URL (ship criteria):** GitHub does not allow unauthenticated browser fetch of artifact URLs. Download the artifact zip from the PR/run **Checks** tab → extract JSON → upload in Console. See [`compatibility.md`](compatibility.md) (CI section) and [`../../console/README.md`](console.md).
 
 Schema reference: the runtime. Smoke vs parity modes: [`compatibility.md`](compatibility.md).
 

@@ -14,7 +14,7 @@ Before closing a runtime story that changes HTTP behavior or verify scenarios, r
 
 CI (`ci-verify-smoke.sh` and the Docker smoke) replays `runtime/testdata/parity-fixtures/sqs/*.json`. Those files were recorded on the sandbox account (`"source": "aws"`). Re-record with `runtime/scripts/record-sqs-fixtures.sh` when the compared SQS responses change. Files produced by the dual-Simulith unit test use `"source": "stand-in"` and must not be committed as AWS evidence. A replay report uses `"mode": "replay"`. Comparison ignores the account id inside queue URLs.
 
-Verify scenarios are **integration tests**: when a service needs others (e.g. API Gateway → Lambda, Lambda → SQS), scenarios **create minimal fixtures, compare both sides, then delete on AWS and Simulith** — same doc § Cross-service integration.
+Verify scenarios are **integration tests**: when a service needs others (e.g. API Gateway → Lambda, Lambda → SQS), scenarios **create minimal fixtures, compare both sides, then delete on AWS and Simulith** — same Cross-service integration rules elsewhere in this doc.
 
 ## Commands
 
@@ -404,7 +404,7 @@ runtime/artifacts/
 
 Download from the PR **Checks** tab → **Parity smoke** → **Artifacts**.
 
-**Simulith Console:** extract the JSON files and upload on the **Verify** panel — see [console.md](console.md) § Verify panel.
+**Simulith Console:** extract the JSON files and upload on the **Verify** panel — see [console.md](console.md) (Verify panel).
 
 The job **fails** when any verify command exits non-zero (scenario failure or cleanup failure).
 
