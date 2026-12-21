@@ -11,16 +11,28 @@ Step-by-step guide to exercise the **Simulith Console** as an end user. Each shi
 
 ## Setup (once per session)
 
-1. From `runtime/`:
+1. From `runtime/` — local build or a **published** image:
 
    ```bash
+   # Local build
    docker compose -f docker-compose.all-in-one.yml up --build
+
+   # Published image (pin a release tag, e.g. 0.405.0)
+   SIMULITH_VERSION=0.405.0 docker compose -f docker-compose.all-in-one.published.yml pull
+   SIMULITH_VERSION=0.405.0 docker compose -f docker-compose.all-in-one.published.yml up -d
    ```
 
 2. Open **http://localhost:9080**.
-3. On the **Dashboard**, confirm **Connected**.
-4. Click **Seed demo data** (tables, queues, `demo-fn`, etc. — see [seed.md](seed.md)).
-5. Optional: keep **Request Inspector** open in another tab to watch `/runtime` proxy traffic.
+3. On the **Dashboard**, confirm **Connected** (top bar; repeats `/runtime/health` only — it does **not** refresh panel data).
+4. Click **Seed demo data** (tables, queues, `demo-fn`, `demo-api`, etc. — see [seed.md](seed.md)).
+5. After **Reset local state**, run **Seed demo data** again before other panels (reset wipes APIs, queues, and functions).
+6. Optional: keep **Request Inspector** open in another tab to watch `/runtime` proxy traffic.
+
+### Suggested order (first full pass after seed)
+
+DynamoDB **§1** → SQS **§2** → SSM **§3** → S3 **§4** → Lambda **§5** (leave SQS trigger **Disabled** until you finish §2) → API Gateway **§6** → remaining index panels.
+
+Cross-service flows you exercised manually: **§2 + §5** (queue + optional enabled trigger), **§6** (stage invoke needs deploy + stage on new APIs).
 
 ### UX checklist (repeat for each service)
 
@@ -30,7 +42,7 @@ Mentally check (or note issues):
 - [ ] After an action, **clear feedback** (toast, new row, badge).
 - [ ] On failure, the message says **what** failed; the UI is not left ambiguous.
 - [ ] Delete/destroy asks for confirmation or is clearly irreversible.
-- [ ] No browser refresh needed to see the change.
+- [ ] Panel data updates without a full browser refresh where auto-refresh exists (e.g. SQS peek on **Send and receive**); otherwise manual reload or repeat the action is expected.
 
 ---
 
@@ -113,26 +125,30 @@ Mentally check (or note issues):
 
 ## 2. SQS
 
-**Goal:** Queue, send, and receive messages.
+**Goal:** Queue, send, receive, and understand peek vs poller drain.
 
-**After seed:** `demo-queue` with one message. The `demo-fn` event source mapping is **disabled**, so Send and Receive on this queue are not drained by the Lambda poller.
+**After seed:** `demo-queue` with one message (`hello from seed`). The `demo-fn` event source mapping is **disabled**, so messages stay on the queue until you send/receive/delete manually.
 
 **Steps (seed)**
 
-1. **SQS** → open `demo-queue`.
-2. **Send message** → body `hello-console` → send.
-3. **Receive messages** (1–10) → see body and receipt handle.
-4. **Delete message** or **Change visibility** → receive again if applicable.
-5. **Purge queue** — empty queue (optional; re-seed if you need the demo queue later).
+1. **SQS** → open `demo-queue` (tab **Send and receive**).
+2. **Available messages (peek)** — should list the seed message (peek is non-destructive).
+3. **Send message** → body `hello-console` → send; peek or **Poll for messages** updates after the action.
+4. **Poll for messages** (receive with visibility timeout) → receipt handle → **Delete message** or wait for visibility to expire.
+5. Optional **Purge queue** — empty queue (re-seed on Dashboard if you need seed data again).
 
 **Steps (new queue)**
 
 1. **Create queue** → name `e2e-sqs-…` → **Create queue**.
-2. Send a message → appears in peek/receive.
+2. Send a message → appears in peek/receive after send or within the auto-refresh interval.
 
-**Success:** `Queue … created`; messages in table/peek.
+**When Lambda polls this queue (§5)**
 
-**UX:** Is peek vs receive understandable? Is Purge clearly distinct from delete queue?
+If **`demo-fn` → `demo-queue`** trigger is **Enabled**, the runtime drains messages in the background. Peek and approximate counts may look stale until you **change queue and back**, use **Poll for messages**, or wait (~5–10 s on current Console builds with auto-refresh on this tab). A **callout** links to Lambda triggers. Top bar **Refresh** only rechecks **Connected** — not SQS.
+
+**Success:** `Queue … created`; seed/peek shows messages when the trigger is disabled.
+
+**UX:** Is peek vs **Poll for messages** clear? Is the Lambda callout visible when a mapping is enabled?
 
 ---
 
@@ -140,7 +156,9 @@ Mentally check (or note issues):
 
 **Goal:** Parameters by path and filters.
 
-**After seed:** `/app/demo/api-url`, `/app/demo/env`.
+**After seed:** `/app/demo/api-url`, `/app/demo/env` (and related demo params).
+
+**Note:** Seed value for `api-url` is a **placeholder** (`http://localhost:8080`), not the Console host port (`9080`). Treat it as demo text, not your runtime URL.
 
 **Steps**
 
@@ -189,51 +207,73 @@ Mentally check (or note issues):
 
 ## 5. Lambda
 
-**Goal:** Invoke a function and inspect configuration.
+**Goal:** Invoke a function, optional SQS trigger, and inspect configuration.
 
 **Requires:** `node` or `python3` on the runtime host PATH (invoke).
 
-**After seed:** `demo-fn`.
+**After seed:** `demo-fn` (handler echoes the Lambda proxy event).
 
 **Steps**
 
 1. **Lambda** → **Functions** tab → `demo-fn`.
-2. **Test** → JSON `{"key":"console"}` → **Invoke** → response visible.
+2. **Test** tab → JSON `{"key":"console"}` → **Invoke** → response visible.
 3. **Configuration** — change timeout (e.g. 10 s) → save.
-4. **Triggers** — the mapping to `demo-queue` is present and **Disabled**. Leave it disabled while you use SQS §2. To have `demo-fn` poll the queue, delete that mapping and **Add trigger** with **Enabled** checked, or create an enabled mapping with the AWS API (`aws lambda create-event-source-mapping --function-name demo-fn --event-source-arn arn:aws:sqs:us-east-1:000000000000:demo-queue --enabled`).
-5. **Monitor** — metrics/alarms (may be empty; no fatal error).
+4. **Triggers** tab — seed mapping **`demo-queue`** shows **Disabled** (expected). Finish SQS **§2** before enabling polling.
+5. **Enable SQS trigger (optional lab):** the Console cannot flip an existing mapping to Enabled — **Delete trigger**, then **Add trigger** → queue `demo-queue`, batch size (e.g. 10), check **Enabled** → **Create mapping**. State should show **Enabled**.
+6. With trigger enabled: send a message on **SQS** `demo-queue` → check **Monitor** (invocations) or wait for SQS peek/count auto-refresh; messages leave the queue when processed.
+7. Return to manual SQS exercises: **Delete trigger** and **Add trigger** again with **Enabled** unchecked, or use queue **`e2e-sqs-…`** from §2.
+8. **Monitor** — metrics/alarms (may be sparse; no fatal error).
 
 **Extra**
 
 1. **Layers** tab → **Publish layer version** (small zip) → name `e2e_layer_…` → **Publish**.
 
-**Success:** Invoke response; `Published … version` on layers.
+**Success:** Test invoke works; optional trigger lab shows invocations when messages are sent to `demo-queue`.
 
-**UX:** Does invoke explain missing `node` on PATH? Does Monitor explain empty data?
+**UX:** Is “delete + recreate trigger to enable” discoverable? Does Monitor help when SQS UI is quiet?
 
 ---
 
 ## 6. API Gateway
 
-**Goal:** REST API and HTTP test.
+**Goal:** REST API stage invoke (`/_user_request_/`) and HTTP test from the Console.
 
-**After seed:** `demo-api` (stage `dev`).
+**After seed:** `demo-api` (stage `dev`, `/{proxy+}` ANY → `demo-fn`).
 
-**Steps (seed)**
+**Prerequisite:** Run **Seed demo data** on the Dashboard after a reset. New APIs need an existing Lambda (e.g. `demo-fn`).
 
-1. **API Gateway** → select `demo-api`.
-2. **Resources** tab — route tree.
-3. **Stages** → `dev`.
-4. **Test** tab — invoke route → JSON response.
+**Steps (seed — `demo-api`)**
 
-**Steps (new API)**
+1. **API Gateway** → select **`demo-api`**.
+2. **Resources** — note `/{proxy+}` (ANY) → Lambda proxy.
+3. **Stages** — **Stage name** `dev` → **Load stage** (must succeed; shows Deployment + Invoke URL).
+4. **Test** — **Stage URL** (not Direct path) → Method **GET**, Path **`hello`** → **Test**.
+
+**Success (seed):** `Status 200` and JSON from `demo-fn` (`ok`, `source`, …).
+
+**Steps (new API — full path)**
+
+New REST APIs start with only the root resource `/`. They have **no stage** until you deploy.
 
 1. **Create API** → name `e2e-api-…` → **Create API**.
-2. Add route/method if the UI allows → deploy lite → **Test**.
+2. **Resources** → select **`/`** → **Create method**:
+   - Parent `/`, resource name **`hello`** (path **`/hello`**)
+   - Method **GET**, Lambda **`demo-fn`** → **Create** (toast confirms route).
+3. **Stages** → **Create deployment** (or header **Deploy API**).
+4. **Create stage from deployment** → stage name **`dev`** (or `test`).
+5. **Load stage** with that same name (Deployment + Invoke URL visible).
+6. **Test** → **Stage URL** → Method **GET**, Path **`hello`**, stage name matches step 5 → **Test**.
 
-**Success:** `REST API "…" created`; Test returns a body (not a persistent 502).
+**Success (new API):** `Status 200` with Lambda JSON (not **404**).
 
-**UX:** Does Test show URL and method? Are empty custom domain tabs non-confusing?
+**If Test returns 404**
+
+- Stage name in **Test** does not exist (create + **Load stage** first).
+- Path does not match a resource (default Test path is `hello`; create `/hello` or change Path).
+- HTTP method mismatch (Console Test supports GET/POST only).
+- Route added **after** the last deployment → **Create deployment** again and bind a **new** stage (existing stages are not auto-updated).
+
+**UX:** Does **Load stage** failure explain missing stage? Is deploy + stage obvious before Test? Are empty custom domain tabs non-confusing?
 
 ---
 
