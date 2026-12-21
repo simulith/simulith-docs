@@ -17,9 +17,9 @@ Step-by-step guide to exercise the **Simulith Console** as an end user. Each shi
    # Local build
    docker compose -f docker-compose.all-in-one.yml up --build
 
-   # Published image (pin a release tag, e.g. 0.405.0)
-   SIMULITH_VERSION=0.405.0 docker compose -f docker-compose.all-in-one.published.yml pull
-   SIMULITH_VERSION=0.405.0 docker compose -f docker-compose.all-in-one.published.yml up -d
+   # Published image (pin a release tag, e.g. 0.405.1)
+   SIMULITH_VERSION=0.405.1 docker compose -f docker-compose.all-in-one.published.yml pull
+   SIMULITH_VERSION=0.405.1 docker compose -f docker-compose.all-in-one.published.yml up -d
    ```
 
 2. Open **http://localhost:9080**.
@@ -30,9 +30,17 @@ Step-by-step guide to exercise the **Simulith Console** as an end user. Each shi
 
 ### Suggested order (first full pass after seed)
 
-DynamoDB **§1** → SQS **§2** → SSM **§3** → S3 **§4** → Lambda **§5** (leave SQS trigger **Disabled** until you finish §2) → API Gateway **§6** → remaining index panels.
+DynamoDB **§1** → SQS **§2** → SSM **§3** → S3 **§4** → Lambda **§5** (leave SQS trigger **Disabled** until you finish §2) → API Gateway **§6** → Secrets **§7** → EventBridge **§8** → **invoke `demo-fn` once** → CloudWatch **§9** (seed log group) → Cognito **§10** → SES **§11** → SNS **§12** → remaining index panels.
 
-Cross-service flows you exercised manually: **§2 + §5** (queue + optional enabled trigger), **§6** (stage invoke needs deploy + stage on new APIs).
+Cross-service flows:
+
+| Flow | Why |
+| --- | --- |
+| **§2 + §5** | Queue exercises vs optional **Enabled** SQS trigger |
+| **§5 → §9** | Lambda invoke creates **`/aws/lambda/demo-fn`** logs (View CloudWatch logs link on Test tab) |
+| **§6** | New APIs need deploy + stage before **Test** (**Stage URL**); seed `demo-api` already has stage `dev` |
+| **§9c + §12** | CloudWatch alarm optional **SNS actions** can target seed topic **`demo-alarm`** |
+| **§10 + §11** | Cognito verification codes appear in **SES → Outbox** (in-panel notice) |
 
 ### UX checklist (repeat for each service)
 
@@ -98,26 +106,41 @@ Mentally check (or note issues):
 
 ## 1. DynamoDB
 
-**Goal:** Table, items, and (optional) index.
+**Goal:** Table, items, indexes, and (optional) streams.
 
-**After seed:** table `Demo` with items `1` / `2`.
+**Route:** `/dynamodb`.
 
-**Steps (seed)**
+**After seed:** table **`Demo`** (partition key `Id`) with items `1` / `2`.
 
-1. Sidebar → **DynamoDB**.
-2. Select **Demo** in the list.
-3. **Explore items** tab → **Put item** (Simple): `Id` = `e2e-1`, attribute `Name` = `ConsoleTest` → save.
-4. Edit or delete the item.
-5. **Indexes** tab — on provisioned tables, try **Create index** (unique name), then delete index.
+**Page layout**
+
+| Area | What you do |
+| --- | --- |
+| Page header | **Create table**, **Refresh** |
+| **Tables** panel (left) | Click a table name row (`Demo` is a selectable row, not a separate Demo button) |
+| Table detail (right) | Tabs **Overview · Explore items · Indexes · Streams**; **Delete table** on the table header |
+
+Gray **Notice** explains Simple vs JSON document mode and Explore filters.
+
+**Steps (seed — `Demo`)**
+
+1. Sidebar → **DynamoDB** → click **`Demo`** in **Tables**.
+2. **Explore items** tab → **Create item**.
+3. Dialog **Create item:** **Simple** mode — `Id` = `e2e-1`, add attribute `Name` = `ConsoleTest` → **Create item**; or **JSON view** with `{"Id":"e2e-…","Name":"…"}` (same as Playwright workshop).
+4. Row appears → select item → **Edit** / **Delete** (confirm).
+5. **Indexes** tab — **Create index** (unique name) on provisioned-capacity tables, then delete test index.
+6. Optional **Streams** tab → **Enable stream** (lab).
 
 **Steps (new table)**
 
-1. **Create table** → name `E2eTable` + partition key → create.
-2. Confirm it appears in the list → **Delete table** → confirm.
+1. Header → **Create table** → name `E2eTable…`, partition key → **Create**.
+2. Table appears in **Tables** → open → **Delete table** → confirm.
 
-**Success:** Items visible after put; save/delete messages; new table in the list.
+**Success:** `Item saved` / JSON saved toast; item visible in Explore; `Table … created`.
 
-**UX:** Is Simple vs JSON document clear? Does Delete table warn you?
+**Automated e2e (`1-dynamodb`):** Select `Demo` → **Create item** via **JSON view** only.
+
+**UX:** Is Simple vs **JSON view** obvious? Does **Delete table** warn you?
 
 **AWS:** Same flow in the AWS Management Console DynamoDB (different account/region). This workshop does not require AWS.
 
@@ -275,152 +298,342 @@ New REST APIs start with only the root resource `/`. They have **no stage** unti
 
 **UX:** Does **Load stage** failure explain missing stage? Is deploy + stage obvious before Test? Are empty custom domain tabs non-confusing?
 
+**Automated e2e (`6-apigateway`):** Opens seed **`demo-api`** → tab **Test** → **Test** without an explicit **Load stage** step (assumes seeded stage `dev` and default path work). If e2e fails, run manual **Load stage** for `dev` then retry.
+
 ---
 
 ## 7. Secrets Manager
 
-**Goal:** Create and reveal a secret.
+**Goal:** List secrets, retrieve value, store and delete test secrets.
+
+**Route:** `/secretsmanager`.
 
 **After seed:** `demo-secret`.
 
-**Steps**
+**Page layout**
 
-1. **Secrets Manager** → `demo-secret` → **Reveal** / view value.
-2. **Store a new secret** → name `e2e/secret-…`, value JSON `{"e2e":true}` → **Store**.
-3. **Delete** the test secret.
+| Area | What you do |
+| --- | --- |
+| Page header | **Store a new secret**, **Refresh** |
+| Yellow **Notice** | Local mock — plaintext in session, not real KMS |
+| **Secrets** table | Click row to open detail panel below |
+| Detail panel | **Retrieve secret value**, **Edit**, rotation / **Schedule deletion** (optional lab) |
 
-**Success:** `Secret … stored`; value visible after reveal.
+**Steps (seed — `demo-secret`)**
 
-**UX:** Is mock storage (not real KMS envelope) obvious?
+1. Sidebar → **Secrets Manager** → click **`demo-secret`**.
+2. **Secret value** section → **Retrieve secret value** → JSON/plaintext in **CodeBlock** → **Hide**.
+3. Skim **Versions** (AWSCURRENT) and encryption key display (mock).
+
+**Steps (E2E secret)**
+
+1. Header → **Store a new secret** → dialog **Store a new secret** → name `e2e/secret-…`, value `{"e2e":true}` → **Store**.
+2. Toast **`Secret … stored`**; select row → **Retrieve secret value**.
+3. Optional: **Edit secret value** → **Save**; or **Schedule deletion** on test secret (not seed).
+
+**Success:** `Secret … stored`; value after **Retrieve secret value**.
+
+**Automated e2e (`7-secretsmanager`):** **Store a new secret** only (no reveal/delete).
+
+**UX:** Is the mock-storage **Notice** visible before you paste real credentials?
 
 ---
 
 ## 8. EventBridge
 
-**Goal:** Rules and event buses.
+**Goal:** Inspect seeded schedule rules, PutEvents on a bus, create rules and custom event buses.
 
-**After seed:** `demo-rule` → `demo-fn`.
+**After seed:** `demo-rule` (schedule `rate(5 minutes)`, **ENABLED**) → Lambda **`demo-fn`**.
 
-**Steps**
+**Prerequisite:** Run **Seed demo data** on the Dashboard after a reset.
 
-1. **EventBridge** → open `demo-rule` — targets visible.
-2. **Send test event** (PutEvents) — no error.
-3. **Create rule** → name `E2eRule…` → schedule or pattern → **Create rule**.
-4. **Create event bus** → name `e2e-bus-…` → **Create** → row **Delete event bus**.
+**Where things live on the page**
 
-**Success:** `Rule … created`, `Event bus … created/deleted`.
+| Area | What you do in the workshop |
+| --- | --- |
+| Page header | **Create rule**, **Send test event**, **Refresh** (global actions — not inside rule details) |
+| **Event buses** panel (top) | View `default` (**Built-in**); **Create event bus** |
+| **Rules** panel (left) | Click a row to select a rule |
+| **Rule details** panel (right) | Target, schedule/pattern, **LAST INVOKED**; optional **Disable** / **Edit** / **Delete** |
 
-**UX:** Can you choose schedule vs pattern without external docs?
+The gray notice explains that **LAST INVOKED** comes from Simulith admin peek (not AWS `ListRules`).
+
+**Steps (seed — `demo-rule`)**
+
+1. Sidebar → **EventBridge**.
+2. **Rules** → click **`demo-rule`**.
+3. **Rule details** — confirm **STATUS** `ENABLED`, **SCHEDULE EXPRESSION** `rate(5 minutes)`, **TARGETS** `Lambda function · demo-fn`.
+4. Optional: **Lambda** → **`demo-fn`** → **Monitor** — scheduled invocations may appear between ticks (~5 minutes). **LAST INVOKED** on EventBridge updates after a tick.
+
+**Steps (Send test event — PutEvents)**
+
+`demo-rule` is **Scheduled**, not an event pattern. **PutEvents does not invoke `demo-rule`.** This step checks that the bus accepts events.
+
+1. Page header → **Send test event** (not in Rule details).
+2. Dialog defaults are fine (**Source** `my.app`, **Detail type** `OrderCreated`, **Event bus** `default`).
+3. **Send event** — no error toast; banner **Last PutEvents:** … may appear under the header.
+
+**Optional lab — pattern rule + PutEvents → Lambda**
+
+1. Header → **Create rule** → name `e2e-pattern-…`.
+2. **Rule type** → **Event pattern** — use default JSON (`source` `my.app`, `detail-type` `OrderCreated`) or match your Send test event fields.
+3. **Target Lambda function** → **`demo-fn`** → **Create rule**.
+4. **Send test event** again with matching Source / Detail type → check **Lambda** **Monitor** or logs for an invocation driven by the pattern rule (not by `demo-rule`).
+
+**Steps (new rule — schedule or pattern)**
+
+1. Header → **Create rule**.
+2. **Name** `E2eRule…` (e2e automation uses `E2eWorkshop…` + timestamp).
+3. **Event bus** `default`; **Rule type** **Schedule** (`rate(5 minutes)`) or **Event pattern**; **Target Lambda function** `demo-fn` recommended.
+4. **Create rule** → toast **`Rule … created`** and new row in **Rules**.
+
+**Steps (event bus — create and delete)**
+
+1. **Event buses** panel → **Create event bus** → name `e2e-bus-…` → **Create**.
+2. New row appears (custom buses show a delete control; **`default`** cannot be deleted).
+3. Remove any rules on that bus first, then delete the bus → toast **`Event bus … deleted`**.
+
+**Success**
+
+| Check | Expected |
+| --- | --- |
+| Seed rule | **TARGETS** show `demo-fn`; schedule visible |
+| PutEvents | **Send event** succeeds; **Last PutEvents** banner optional |
+| New rule | `Rule … created` |
+| Event bus | `Event bus … created` / deleted |
+
+**Automated e2e:** section `8-eventbridge` only exercises **Create rule** (name only, dialog defaults). Manual workshop adds seed inspection, PutEvents, and event bus lifecycle.
+
+**UX:** Is **Send test event** in the header obvious vs rule details? Does the UI make clear that schedule rules ignore PutEvents unless you add a matching pattern rule?
 
 ---
 
 ## 9. CloudWatch
 
-Five tabs in one panel. Do at least **one action per tab**.
+**Goal:** Walk all five Console tabs (logs, metrics, alarms, dashboards, Insights) on the **local** CloudWatch APIs.
+
+**Route:** Sidebar → **CloudWatch** → `/cloudwatch`.
+
+**Prerequisite:** **Seed demo data** after reset. For seed log streams, invoke **`demo-fn`** once on **Lambda → Test** (§5) or use **View CloudWatch logs** link after invoke.
+
+**Page layout**
+
+| Area | What you do |
+| --- | --- |
+| Page header | Title + short description only (no global create buttons) |
+| Gray **Notice** | Local CW scope; Lambda creates log groups on invoke |
+| **Tabs** | **Logs** · **Metrics** · **Alarms** · **Dashboards** · **Insights** — each tab is its own panel stack |
+| Deep link | **Lambda** Test tab → **View CloudWatch logs** opens **Logs** with `?logGroup=/aws/lambda/demo-fn` |
+
+Switching tabs unmounts the other panel — selections on **Logs** do not carry over to **Insights** (pick the log group again on **Insights**).
+
+**Suggested order:** Logs (seed + optional E2E group) → Metrics → Alarms → Dashboards → Insights (reuse a group that has events).
+
+---
 
 ### 9a. Logs
 
-**After seed:** `/aws/lambda/demo-fn`.
+**After seed (once `demo-fn` has run):** log group **`/aws/lambda/demo-fn`** with at least one stream and events.
 
-1. **Logs** tab → seed group → stream → events.
-2. **Create log group** → `/e2e/cw-manual` → **Create**.
-3. **Put log events** or filter → **Delete log group** for the test group.
+**Steps (seed group)**
 
-**Success:** `Created log group …`, events listed.
+1. **Logs** tab (default).
+2. **Log groups** panel → filter or scroll → click **`/aws/lambda/demo-fn`**.
+3. Lower panel → **Log stream** dropdown → pick a stream → event table fills.
+4. Optional: **FilterLogEvents** sub-panel → pattern (e.g. `ERROR`) → **Run FilterLogEvents** → toast with count; **Clear filter results** to return to stream view.
+
+**Steps (E2E log group — workshop / nightly parity)**
+
+1. **Log groups** → **Create log group** → name e.g. `/e2e/workshop-cw-…` or `/e2e/cw-manual` → **Create** → toast **`Created log group …`**.
+2. With that group selected → **Write log event** → stream name + message → **Write** → toast **`Log event written`**.
+3. Cleanup: group panel **Delete log group** (trash) → confirm.
+
+**Success:** Seed events visible; `Created log group …` / `Log event written`; optional `FilterLogEvents returned N event(s)`.
+
+---
 
 ### 9b. Metrics
 
-1. **Metrics** tab → **Put metric data**.
-2. Namespace `Simulith/ManualTest` → **Put**.
-3. Namespace appears in the selector and a row shows a timestamp.
+**Panel:** **Metrics** tab → notice (ListMetrics / GetMetricData / PutMetricData).
 
-**Success:** `Metric datapoint published`.
+**Steps**
+
+1. **Put metric data** (panel header).
+2. Dialog defaults are fine (**Namespace** `Simulith/Demo`, **Metric name** `Latency`, **Value** `120`) or use `Simulith/ManualTest` as in older notes → **Put**.
+3. Toast **`Metric datapoint published`**; metric appears in the **Metric** dropdown.
+4. Select it → **GetMetricData** table (last hour) shows **Time / Sum / Average** when datapoints exist.
+
+**Success:** `Metric datapoint published`; selected metric shows datapoints (or empty state “No GetMetricData datapoints in the last hour” if the window is empty).
+
+---
 
 ### 9c. Alarms
 
-1. **Alarms** tab → **Create alarm** → name `e2e-alarm-…` → **Create**.
-2. Select alarm → **Set state** → `ALARM` → **ALARM** badge.
-3. Optional: create an **SNS** topic and set **Alarm SNS action** when creating the alarm.
+**Panel:** **Alarms** tab → table + detail when a row is selected.
 
-**Success:** `Alarm … created`, `set to ALARM`.
+**Steps**
+
+1. **Create alarm** → dialog **Create metric alarm** → **Alarm name** `e2e-alarm-…` → **Create** (metric fields default to `Simulith/Demo` / `Latency` unless you change them).
+2. Toast **`Alarm … created`**; click the alarm row.
+3. Detail panel → **Set state** → choose **`ALARM`** (or OK) → **Set state** → **State** badge updates.
+4. Optional: **SNS actions** on create or detail → pick seed topic **`demo-alarm`** (§12) for ALARM/OK actions.
+
+**Success:** `Alarm … created`; manual **Set state** shows **`ALARM`** badge.
+
+---
 
 ### 9d. Dashboards
 
-1. **Dashboards** tab → **Create dashboard** → name `e2e-dash-…` → **Create**.
+**Panel:** **Dashboards** tab → notice (JSON body stored; **widgets are not rendered**).
 
-**Success:** `Dashboard … created` (JSON editor; no widget rendering).
+**Steps**
+
+1. **Create dashboard** → **Dashboard name** `e2e-dash-…` → body default `{"widgets":[]}` is valid → **Create**.
+2. Toast **`Dashboard … created`**; select row → detail shows formatted JSON.
+3. Optional: **Edit dashboard** → change JSON → save → **`Dashboard updated`**.
+
+**Success:** `Dashboard … created` (definition only — no live widgets in Console).
+
+---
 
 ### 9e. Insights
 
-1. Create log group `/e2e/insights-…` on **Logs** if needed.
-2. **Insights** tab → pick group → **Run query**.
-3. Wait for **Query Complete**.
+**Panel:** **Insights** tab → **Logs Insights query** (StartQuery / GetQueryResults subset).
 
-**UX (all CW tabs):** Does tab switching keep context? Does Insights explain an empty log group?
+**Prerequisite:** At least one log group with events (seed **`/aws/lambda/demo-fn`** after invoke, or **Write log event** on your `/e2e/…` group from 9a).
+
+**Steps**
+
+1. **Insights** tab → **Log group** selector → pick a group with events.
+2. **Time range** (e.g. **Last 24 hours**) and default **Query** are fine.
+3. **Run query** → toast **`Query Complete — N row(s)`** (may be **0** on an empty group — still a successful query).
+4. Results table appears when rows exist; otherwise empty state “matching records”.
+
+**If Run query fails:** no log groups → create one on **Logs**; timeout/error → check runtime logs.
+
+**Success:** Toast includes **`Query Complete`**; table or empty state after run.
+
+---
+
+**Automated e2e (`9-cloudwatch`):** Creates log group → **Metrics** Put → **Create alarm** (name only) → **Create dashboard** → **Insights** **Run query** (default first log group — usually the E2E group just created). Does not exercise seed `/aws/lambda/demo-fn`, **Set state**, **Write log event**, or **FilterLogEvents**.
+
+**UX (all CW tabs):** Is the tab-per-feature layout clear? After switching tabs, is re-selecting the log group on **Insights** obvious? Does **Metrics** explain the last-hour GetMetricData window?
 
 ---
 
 ## 10. Cognito
 
-**Goal:** Pool, users, and auth debugger.
+**Goal:** User pools, users/groups/clients, and password auth debugger.
 
-**After seed:** `demo-pool`, client `demo-client`.
+**Route:** `/cognito`.
 
-**Steps (seed)**
+**After seed:** `demo-pool`, app client **`demo-client`** (password auth enabled for debugger).
 
-1. **Cognito** → `demo-pool`.
-2. **Users** tab → create a test admin user.
-3. **Auth debugger** — InitiateAuth with user/password → tokens visible.
+**Page layout**
 
-**Steps (new pool)**
+| Area | What you do |
+| --- | --- |
+| Page header | **Create user pool**, **Refresh** |
+| **User pools** table | Click pool row → detail panel with tabs below |
+| Pool tabs | **Users · Groups · App clients · Overview · Auth debugger** |
 
-1. **Create user pool** → name `E2ePool…` → **Create**.
+Yellow **Notice:** signup codes go to **SES → Outbox** (link in panel).
 
-**Success:** `User pool … created`; tokens in debugger.
+**Steps (seed — `demo-pool`)**
 
-**UX:** Is missing Hosted UI documented in-panel? Are groups/JWKS navigable?
+1. **Cognito** → click **`demo-pool`**.
+2. **Users** tab → **Create user** → username + temporary password → **Create**.
+3. **App clients** tab — confirm **`demo-client`** exists (`ALLOW_USER_PASSWORD_AUTH` required for debugger).
+4. **Auth debugger** tab → **Sign-in test**:
+   - **App client** `demo-client`
+   - **Username** / **Password** of the user you created
+   - Optional: **Use AdminInitiateAuth** for admin flow
+   - **InitiateAuth** or **AdminInitiateAuth** → **AuthenticationResult** JSON (tokens) in code block.
+5. **Overview** tab — **Token signing key URL** (JWKS link) for inspection.
+
+**Steps (new pool — workshop / e2e)**
+
+1. Header → **Create user pool** → name `E2ePool…` → **Create** → toast **`User pool … created`**.
+2. Add **App client** + **Create user** before debugger works on the new pool.
+
+**Success:** `User pool … created`; debugger shows **AuthenticationResult** (not only a challenge).
+
+**Automated e2e (`10-cognito`):** **Create user pool** only.
+
+**UX:** Does **Auth debugger** explain Hosted UI is not simulated? Is the SES outbox link discoverable?
 
 ---
 
 ## 11. SES
 
-**Goal:** Identity, template, and outbox.
+**Goal:** Identities, templates, local send capture, and outbox.
 
-**After seed:** `demo@simulith.local`, `demo-template`.
+**Route:** `/ses`.
 
-**Steps**
+**After seed:** `demo@simulith.local`, template **`demo-template`**.
 
-1. **SES** → seed identity → templates tab → `demo-template`.
-2. **Send test email** (plain or templated).
-3. Check **outbox** — captured message.
-4. **Create identity** → email `e2e-ses-…@example.com` → **Create**.
+**Page layout**
 
-**Success:** `Verified identity … (local)`; new outbox rows.
+| Area | What you do |
+| --- | --- |
+| Page header | **Send test email**, **Refresh** (**Send test email** disabled until a verified identity exists) |
+| Top-level tabs | **Identities · Templates · Outbox** (not nested under one identity) |
+| Yellow **Notice** | Mail stays local; never delivered to the public internet |
 
-**UX:** Is it clear there is no SMTP to the public internet?
+**Steps (seed)**
+
+1. **SES** → tab **Identities** — row **`demo@simulith.local`** (verified).
+2. Tab **Templates** — **`demo-template`**; optional preview/edit.
+3. Header → **Send test email** → dialog: source identity, To, subject/body or template + JSON data → send → banner **Last send:** …
+4. Tab **Outbox** — captured message rows (also Cognito verification mail from §10).
+
+**Steps (new identity — e2e)**
+
+1. Tab **Identities** → **Create identity** → email `e2e-ses-…@example.com` → **Create**.
+2. Toast **`Verified identity … (local)`** (simulated verification).
+
+**Success:** Outbox shows sends; `Verified identity … (local)` for new identity.
+
+**Automated e2e (`11-ses`):** **Create identity** only.
+
+**UX:** Is **Outbox** clearly separate from **Identities**? Is local-only delivery obvious?
 
 ---
 
 ## 12. SNS
 
-**Goal:** Topic, publish, and attributes.
+**Goal:** Topics, subscriptions, publish, and delivery peek.
 
-**After seed:** `demo-alarm`.
+**Route:** `/sns`.
 
-**Steps (seed)**
+**After seed:** topic **`demo-alarm`** (used by optional CloudWatch alarm SNS actions in §9c).
 
-1. **SNS** → `demo-alarm`.
-2. **Attributes** tab → **DisplayName** `Console test` → save.
-3. **Publish** → message → delivery log / peek.
+**Page layout**
 
-**Steps (new topic)**
+| Area | What you do |
+| --- | --- |
+| Page header | **Create topic** |
+| **Topics** table | Click topic name → detail panel |
+| Topic tabs | **Subscriptions · Publish message · Delivery log · Attributes** |
 
-1. **Create topic** → `e2e-sns-…` → **Create topic**.
-2. **Subscribe** (SQS or other per UI) → **Publish**.
+**Steps (seed — `demo-alarm`)**
 
-**Success:** `Created topic …`, message in log.
+1. **SNS** → click **`demo-alarm`**.
+2. Tab **Attributes** → set **DisplayName** (e.g. `Console test`) → save attributes.
+3. Tab **Publish message** → body + optional subject → **Publish** → toast success.
+4. Tab **Delivery log** — peek at fan-out / simulated deliveries (SQS/Lambda wired in runtime per panel notice).
 
-**UX:** Is FIFO vs standard obvious when creating?
+**Steps (new topic — e2e)**
+
+1. Header → **Create topic** → name `e2e-sns-…`, type **Standard** or **FIFO** → **Create topic**.
+2. Tab **Subscriptions** → **Create subscription** (protocol + endpoint per dialog).
+3. **Publish message** → confirm log updates.
+
+**Success:** `Created topic …`; publish visible in **Delivery log**.
+
+**Automated e2e (`12-sns`):** **Create topic** only (Standard default).
+
+**UX:** Is **FIFO** vs **Standard** clear in **Create topic**? Are **Publish message** vs **Delivery log** distinct?
 
 ---
 
@@ -434,11 +647,12 @@ Five tabs in one panel. Do at least **one action per tab**.
 
 1. Recommended: create VPC/subnet in [VPC](#14-vpc) first if **Launch** needs a subnet.
 2. **EC2** → **Instances** tab → **Launch instances**.
-3. Name `e2e-ec2-…` → default subnet → **Launch**.
-4. Wait for toast `Launched … instance(s)` and id `i-…`.
-5. Read **SSH** hint if shown.
-6. **Terminate** the test instance.
-7. **Volumes** tab → **Create volume** → **Attach** / **Detach** → **Delete** (per UI).
+3. Name `e2e-ec2-…` → subnet **`demo-database-subnet`** (or your test subnet) → security group **`demo-ec2-sg`** (after seed) or **—** (none — allowed when the group has no ingress rules). Avoid **`demo-postgres-sg`**: it only opens **5432** and **RunInstances** rejects it when Docker starts the SSH sidecar.
+4. **Launch**.
+5. Wait for toast `Launched … instance(s)` and id `i-…`.
+6. Read **SSH** hint if shown.
+7. **Terminate** the test instance.
+8. **Volumes** tab → **Create volume** → **Attach** / **Detach** → **Delete** (per UI).
 
 **Success:** Instance id visible; volume in list.
 

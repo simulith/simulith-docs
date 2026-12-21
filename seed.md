@@ -33,7 +33,7 @@ simulith seed [--config path] [--file path] [--no-reset]
 | CloudWatch Logs | log group `/aws/lambda/demo-fn` | Stream with sample `PutLogEvents` lines (Console `/cloudwatch`) |
 | Cognito | pool `demo-pool` | client `demo-client` + group `admin` (JWKS enabled) |
 | SES | identity `demo@simulith.local` | template `demo-template` + sample outbox message |
-| VPC | `demo-vpc` + `demo-database-subnet` | Postgres SG `demo-postgres-sg` (10.0.0.0/16 → 5432) |
+| VPC | `demo-vpc` + `demo-database-subnet` | `demo-postgres-sg` (5432 from VPC); `demo-ec2-sg` (tcp/22 from VPC for EC2 SSH sidecar) |
 | RDS | instance `demo-db` | Postgres 15 sidecar (`demoapp` / `local-dev-password`; **Docker required** on runtime host) |
 | KMS | CMK + alias `alias/demo-key` | Fixed demo key id for Console `/kms` |
 | IAM | role `demo-rds-proxy-role` | Managed policy `demo-rds-proxy-policy` (RDS Proxy trust + Secrets/KMS stub) |

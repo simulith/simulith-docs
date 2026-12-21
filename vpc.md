@@ -90,7 +90,7 @@ Panel **`/vpc`**: list VPCs, subnets, and security group ingress/egress rules vi
 
 ## Seed
 
-Default fixture includes **`demo-vpc`** (`10.0.0.0/16`), **`demo-database-subnet`** (`10.0.1.0/24`), and **`demo-postgres-sg`** — applied on `simulith seed` before RDS. See [seed.md](seed.md).
+Default fixture includes **`demo-vpc`** (`10.0.0.0/16`), **`demo-database-subnet`** (`10.0.1.0/24`), **`demo-postgres-sg`**, and **`demo-ec2-sg`** (tcp/22 for EC2 SSH sidecar) — applied on `simulith seed` before RDS. See [seed.md](seed.md).
 
 ## Related
 
