@@ -2,13 +2,15 @@
 
 Minimal [Serverless Framework v3](https://www.serverless.com/) service: one HTTP Lambda + API Gateway REST API. Deploy and remove against Simulith on `:4566` without code changes.
 
+This example uses the **[osls](https://www.npmjs.com/package/osls)** CLI (maintained v3-compatible fork); the **`serverless-simulith`** plugin still targets Serverless Framework v3 users on npm `serverless`.
+
 Requires Simulith **≥ v0.157.0** (CloudFormation resource types) plus deploy hardening.
 
 **Docker:** the runtime image includes Node.js so `nodejs20.x` functions invoke over API Gateway. Rebuild after pull: `docker compose up --build` or `docker build -t simulith/simulith:local runtime`.
 
 ## Prerequisites
 
-- Node.js ≥ 18, npm
+- Node.js ≥ 20.19 (required by `osls` ^3.70; Node 22.13+ also supported), npm
 - Simulith running on `:4566` ([quickstart](../../../quickstart.md))
 - AWS CLI v2 (for bucket bootstrap and smoke curl)
 
@@ -58,14 +60,14 @@ aws s3 mb s3://simulith-serverless-deploy-dev \
 
 ```bash
 npm run deploy
-# or: npx serverless deploy --stage dev
+# or: npx osls deploy --stage dev
 ```
 
-Expected: stack `hello-simulith-dev` reaches `CREATE_COMPLETE`; the deploy summary lists HTTP `endpoints` (or run `npx serverless info --stage dev --verbose`).
+Expected: stack `hello-simulith-dev` reaches `CREATE_COMPLETE`; the deploy summary lists HTTP `endpoints` (or run `npx osls info --stage dev --verbose`).
 
 ## Invoke (HTTP)
 
-After deploy, use the HTTP URL from the deploy output or `serverless info --verbose`, or:
+After deploy, use the HTTP URL from the deploy output or `osls info --verbose`, or:
 
 ```bash
 curl "$API_URL/hello"
@@ -83,7 +85,7 @@ Expected: stack and resources deleted. The CLI may exit non-zero if Serverless c
 ## Windows notes
 
 - Prefer `127.0.0.1.sslip.io:4566` over bare `localhost` when virtual-hosted S3 bucket URLs are used.
-- If a previous partial deploy left stack `hello-simulith-dev`, run `serverless remove` or `aws cloudformation delete-stack --stack-name hello-simulith-dev --endpoint-url …` before redeploying.
+- If a previous partial deploy left stack `hello-simulith-dev`, run `npm run remove` or `aws cloudformation delete-stack --stack-name hello-simulith-dev --endpoint-url …` before redeploying.
 
 ## Troubleshooting
 

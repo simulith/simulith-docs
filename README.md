@@ -10,7 +10,7 @@ Public mirror of Simulith **user documentation** and **runnable examples**.
 
 > **Source of truth:** [`simulith/simulith`](https://github.com/simulith/simulith) (`runtime/docs/`, `runtime/examples/`). This repository is a **read-only mirror** — do not edit here; changes are synced from release tags.
 
-Generated from commit `154bbed` on 2026-12-28.
+Generated from commit `f91fb35` on 2026-12-28.
 
 ## Start here
 

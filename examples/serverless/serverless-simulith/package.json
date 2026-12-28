@@ -28,19 +28,9 @@
   "peerDependencies": {
     "serverless": "^3.0.0"
   },
-  "devDependencies": {
-    "serverless": "^3.40.0"
-  },
-  "overrides": {
-    "@simple-git/argv-parser": "2.0.1",
-    "adm-zip": "^0.6.1",
-    "brace-expansion": "^2.1.7",
-    "cross-spawn": "^7.0.6",
-    "fast-uri": "^3.1.9",
-    "follow-redirects": "^1.16.1",
-    "qs": "^6.16.1",
-    "semver": "^7.7.2",
-    "tar": "^8.0.2",
-    "uuid": "^11.1.1"
+  "peerDependenciesMeta": {
+    "serverless": {
+      "optional": true
+    }
   }
 }

@@ -17,7 +17,7 @@ This guide is the **canonical Serverless reference**. Terraform IaC lives in [te
 
 - Simulith running ([quickstart](quickstart.md) — Docker `:4566`, all-in-one Console `:9080`, or native)
 - [Node.js](https://nodejs.org/) ≥ 18
-- [Serverless Framework v3](https://www.serverless.com/framework/docs/getting-started) (`npm install -g serverless` or `npx serverless@3`)
+- [Serverless Framework v3](https://www.serverless.com/framework/docs/getting-started) (`npm install -g serverless` or `npx serverless@3`); the **hello-serverless** example uses the maintained [`osls`](https://www.npmjs.com/package/osls) v3 CLI instead of deprecated npm `serverless`
 - Optional: [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) to inspect stacks after deploy
 
 ---
@@ -73,8 +73,8 @@ export AWS_ENDPOINT_URL=http://127.0.0.1.sslip.io:4566
 
 cd runtime/examples/serverless/hello-serverless
 npm install
-npx serverless deploy --stage dev
-npx serverless remove --stage dev
+npx osls deploy --stage dev
+npx osls remove --stage dev
 ```
 
 Expected: CloudFormation stack `CREATE_COMPLETE`, Lambda + API Gateway resources, clean remove.
