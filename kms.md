@@ -16,12 +16,12 @@ Simulith implements a **minimal CMK slice** for Secrets Manager Terraform integr
 | `CreateKey` | Symmetric CMK (`SYMMETRIC_DEFAULT`, `ENCRYPT_DECRYPT`) |
 | `DescribeKey` | By key ID, ARN, or `alias/...` |
 | `GetKeyPolicy` | Default no-op policy for Terraform read-after-create |
-| `GetKeyRotationStatus` | Returns stored `KeyRotationEnabled` |
+| `GetKeyRotationStatus` | Returns stored `KeyRotationEnabled` (default false) |
 | `EnableKeyRotation` / `DisableKeyRotation` | Persist rotation metadata only — no AWS-identical key-material rotation |
-| `ListResourceTags` | Returns stored tags (`TagKey` / `TagValue`)
-| `TagResource` / `UntagResource` | CMK tag merge/remove
+| `ListResourceTags` | Returns stored tags (`TagKey` / `TagValue`) — Terraform `aws_kms_key` tags |
+| `TagResource` / `UntagResource` | CMK tag merge/remove |
 | `CreateAlias` | `alias/<name>` → target key |
-| `UpdateAlias` | Repoint alias to another CMK (Terraform drift)
+| `UpdateAlias` | Repoint alias to another CMK (Terraform drift) |
 | `ListAliases` | Optional filter by `KeyId` |
 | `Encrypt` | Base64 plaintext in → `CiphertextBlob` (mock envelope) |
 | `Decrypt` | Base64 ciphertext in → base64 plaintext |
@@ -52,8 +52,6 @@ These AWS operations are **not available** locally. Use real AWS if you need the
 Green path: [`examples/terraform/kms/cmk-min/`](examples/terraform/kms/cmk-min/) — `terraform apply` and `terraform destroy` with `-parallelism=1`. `enable_key_rotation = true`.
 
 ## Backlog
-
-See .
 
 ## Seed
 

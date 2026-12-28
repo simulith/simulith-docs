@@ -6,7 +6,7 @@ env                   = "DEV"
 
 account_id = "000000000000"
 algorithm  = "HS512"
-api_key    = "LOYALTY"
+api_key    = "DEMO"
 domain     = "dev.localhost"
 endpoint   = "http://127.0.0.1:4566"
 region     = "us-east-1"

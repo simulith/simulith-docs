@@ -8,12 +8,12 @@ output "table_arn" {
   value       = aws_dynamodb_table.user.arn
 }
 
-output "gsi_program_cognito_index" {
-  description = "GSI name — lookup users by program (programId + cognito_sub)"
-  value       = "programId-cognito_sub-index"
+output "gsi_group_cognito_index" {
+  description = "GSI name — lookup users by group (groupId + cognito_sub)"
+  value       = "groupId-cognito_sub-index"
 }
 
-output "gsi_program_type_number_index" {
-  description = "GSI name — lookup by program + document (programId + typeNumber)"
-  value       = "programId-typeNumber-index"
+output "gsi_group_member_number_index" {
+  description = "GSI name — lookup by group + member number (groupId + memberNumber)"
+  value       = "groupId-memberNumber-index"
 }

@@ -60,10 +60,10 @@ Expected plan: **1 to destroy**. Alarm definitions are fully removed locally (un
 
 - **`skip_requesting_account_id = true`** — Simulith uses fixed account `000000000000`.
 - **No tags, dimensions, or `alarm_actions`** in this module — avoids TagResource APIs and keeps the minimal PutMetricAlarm subset.
-- Alarm state stays **`INSUFFICIENT_DATA`** — evaluation is  remainder.
+- Alarm state stays **`INSUFFICIENT_DATA`** — evaluation is remainder.
 
 ## Related
 
 - [cloudwatch-alarms.md](../../../cloudwatch-alarms.md)
 - [terraform-integration.md — Green path IaC](../../../terraform-integration.md#green-path-iac)
-- Automated smoke: `maintainer workflow (private monorepo)`
+- Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module cloudwatch-metric-alarm-min --managed`

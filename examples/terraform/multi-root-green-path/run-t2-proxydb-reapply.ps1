@@ -1,6 +1,6 @@
-# T2 manual verify - SML-295 full multi-root chain apply + reverse destroy
+# T2 manual verify - incremental 05-proxydb re-apply (UpdateRole)
 $ErrorActionPreference = "Stop"
-$Log = Join-Path $PSScriptRoot "t2-sml295.log"
+$Log = Join-Path $PSScriptRoot "t2-proxydb-reapply.log"
 $TfBase = Resolve-Path (Join-Path $PSScriptRoot "..")
 
 $env:AWS_ENDPOINT_URL = "http://127.0.0.1.sslip.io:4566"
@@ -46,42 +46,25 @@ function Invoke-TfStep {
 }
 
 "" | Set-Content $Log
-Write-Log "T2 SML-295 start"
+Write-Log "T2 start (UpdateRole incremental proxydb)"
 
-$applyDirs = @(
+$deps = @(
     @{ Path = Join-Path $TfBase "s3/terraform-state-min"; Backend = $false },
     @{ Path = Join-Path $PSScriptRoot "01-vpc"; Backend = $true },
     @{ Path = Join-Path $PSScriptRoot "02-subnets"; Backend = $true },
     @{ Path = Join-Path $PSScriptRoot "03-secrets"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "04-postgresdb"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "05-proxydb"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "06-ses"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "07-cognito"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "08-parameters"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "09-dynamodb"; Backend = $true }
+    @{ Path = Join-Path $PSScriptRoot "04-postgresdb"; Backend = $true }
 )
 
-foreach ($step in $applyDirs) {
+foreach ($step in $deps) {
     Invoke-TfStep -Dir $step.Path -Action apply -UseBackend:$step.Backend
 }
 
-Write-Log "APPLY phase complete - starting destroy"
+$proxydb = Join-Path $PSScriptRoot "05-proxydb"
+Write-Log "First apply 05-proxydb (CreateRole path)"
+Invoke-TfStep -Dir $proxydb -Action apply -UseBackend:$true
 
-$destroyDirs = @(
-    @{ Path = Join-Path $PSScriptRoot "09-dynamodb"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "08-parameters"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "07-cognito"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "06-ses"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "05-proxydb"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "04-postgresdb"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "03-secrets"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "02-subnets"; Backend = $true },
-    @{ Path = Join-Path $PSScriptRoot "01-vpc"; Backend = $true },
-    @{ Path = Join-Path $TfBase "s3/terraform-state-min"; Backend = $false }
-)
+Write-Log "Second apply 05-proxydb (UpdateRole path)"
+Invoke-TfStep -Dir $proxydb -Action apply -UseBackend:$true
 
-foreach ($step in $destroyDirs) {
-    Invoke-TfStep -Dir $step.Path -Action destroy -UseBackend:$step.Backend
-}
-
-Write-Log "T2 SML-295 PASS"
+Write-Log "T2 PASS"

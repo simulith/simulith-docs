@@ -23,8 +23,6 @@ runtime/benchmarks/per-service/
     FINDINGS.md               # run log, probes, open gaps (maintained on each pass)
 ```
 
-**Study / triage template (maintainer):**  (issue triage copy — not in public mirror).
-
 ---
 
 ## Pin rules

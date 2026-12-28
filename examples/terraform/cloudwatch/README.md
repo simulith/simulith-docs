@@ -75,4 +75,4 @@ Expected plan: **1 to destroy**. Deleting the log group removes nested streams a
 
 - [cloudwatch.md](../../../cloudwatch.md)
 - [terraform-integration.md — Green path IaC](../../../terraform-integration.md#green-path-iac)
-- Automated smoke: `maintainer workflow (private monorepo)`
+- Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module cloudwatch-log-group-min --managed`

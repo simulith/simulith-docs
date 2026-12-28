@@ -49,6 +49,8 @@ Then append to each command:
 
 **Git Bash (Windows):** if paths or URLs are rewritten, set `export MSYS2_ARG_CONV_EXCL="*"` before `file://` arguments.
 
+**PowerShell (Windows):** use absolute paths with forward slashes, for example `--item file://C:/Temp/item.json` or `--delete file://C:/Temp/keys.json`. SSM parameter names starting with `/` do not need MSYS workarounds in PowerShell.
+
 Endpoint matrix (Terraform + Console): [terraform-integration.md — Endpoint matrix](terraform-integration.md#endpoint-matrix).
 
 ---
@@ -737,7 +739,7 @@ Verify: `simulith verify vpc --skip-aws` (see [compatibility.md](compatibility.m
 
 ## RDS
 
-Postgres sidecar instances + RDS Proxy TCP relay. See [rds.md](rds.md). Default seed includes **`demo-db`**. **Docker required** on the Simulith runtime host for sidecar lifecycle.
+Postgres sidecar instances + RDS Proxy TCP relay. See [rds.md](rds.md). Default seed includes **`demo-db`** (`demoapp` / `local-dev-password`). **Docker required** on the Simulith runtime host for sidecar lifecycle.
 
 **Terraform green path:** [`examples/terraform/rds/postgres-min/`](examples/terraform/rds/postgres-min/) (apply + destroy).
 
@@ -811,7 +813,7 @@ Verify: `simulith verify route53 --skip-aws` (see [compatibility.md](compatibili
 
 ## ACM
 
-DNS-validated certificates. See [acm.md](acm.md). Default seed includes **`demo.simulith.local`** certificate. Local validation stub — Simulith does not contact a real CA.
+DNS-validated certificates. See [acm.md](acm.md). Default seed includes **`demo.simulith.local`** certificate (fixed demo ARN, ISSUED). Local validation stub — Simulith does not contact a real CA.
 
 **Terraform green path:** [`examples/terraform/acm/cert-min/`](examples/terraform/acm/cert-min/) (apply + destroy with `-parallelism=1`).
 
@@ -948,7 +950,7 @@ See [s3.md](s3.md) for limits (no multipart, path-style).
 
 ## S3 → Lambda notification
 
-Object-create trigger → async Lambda. **Runnable scripts:** [`examples/aws-cli/s3-lambda/`](examples/aws-cli/s3-lambda/). Requires **Node.js** on PATH.
+Object-create trigger → async Lambda. **Runnable scripts:** [`examples/aws-cli/s3-lambda/`](examples/aws-cli/s3-lambda/). Requires **Node.js** on PATH (dispatch).
 
 ```bash
 export FUNCTION_NAME=s3-event-fn BUCKET_NAME=s3-lambda-demo-bucket

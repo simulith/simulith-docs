@@ -48,14 +48,14 @@ These AWS operations are **not available** locally. Use real AWS if you need the
 - **AddTagsToResource** — `ResourceType=Parameter`, `ResourceId` = parameter name; merges/overwrites keys
 - **RemoveTagsFromResource** — removes listed tag keys
 - **ListTagsForResource** — returns `TagList` (empty array when none)
-- Terraform `tags = { ... }` on `aws_ssm_parameter` uses these APIs — see [`examples/terraform/ssm/`](examples/terraform/ssm/)
+- Terraform `tags = { ... }` on `aws_ssm_parameter` uses these APIs — see `examples/terraform/ssm/`
 
-## SecureString
+## SecureString (mock local)
 
 - **PutParameter** with `Type=SecureString` stores a **mock-encrypted** value in SQLite (prefix `simulith-secure:v1:` + base64). **Not real KMS** — local dev only.
 - **GetParameter** / **GetParameters** / **GetParametersByPath**: without `WithDecryption`, SecureString values return the stored ciphertext; with `WithDecryption=true`, return decrypted plaintext (same as AWS semantics).
 - **`KeyId`** on Put is accepted and ignored (no KMS key management).
-- Terraform `aws_ssm_parameter` with `type = "SecureString"` works on the green path — see [`examples/terraform/ssm/`](examples/terraform/ssm/).
+- Terraform `aws_ssm_parameter` with `type = "SecureString"` works on the green path — see `examples/terraform/ssm/`.
 
 ## PutParameter
 
@@ -145,7 +145,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 
 ## Session Manager (EC2 bridge)
 
-**** — control plane only for **running** EC2 instances with an active Docker SSH sidecar (see [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar)).
+Control plane only for **running** EC2 instances with an active Docker SSH sidecar (see [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar)).
 
 | Operation | Status | Notes |
 | --- | --- | --- |
@@ -155,7 +155,7 @@ Optional snapshot v1 `"ssm"` block is supported.
 | TerminateSession | **Available** | Ends in-memory session |
 | DescribeSessions | **Available** | Active sessions only (not persisted); verify **`ec2-ssm-session-control`** |
 
-`StreamUrl` points at `ws://127.0.0.1:<SIMULITH_PORT>/v1/ssm/data-channel/<session-id>?stream=(input|output)`. Simulith accepts the WebSocket upgrade and completes the **OpenDataChannel** JSON handshake when `TokenValue` matches `StartSession`.
+`StreamUrl` points at `ws://127.0.0.1:<SIMULITH_PORT>/v1/ssm/data-channel/<session-id>?stream=(input|output)`. Simulith accepts the WebSocket upgrade and completes the **OpenDataChannel** JSON handshake when `TokenValue` matches `StartSession` (verify: **`ec2-ssm-data-channel-handshake`**).
 
 **Session Manager plugin (`ssmmessages`)**: when **both** `stream=input` and `stream=output` WebSockets are open for the session, Simulith runs a minimal **Standard_Stream** handshake and bridges keystrokes/output to the EC2 **SSH sidecar** (same credentials as [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar)). Requires **Docker** sidecar + **session-manager-plugin** / `aws ssm start-session`. **Not supported:** KMS session encryption, port forwarding, SSM documents, resume session.
 

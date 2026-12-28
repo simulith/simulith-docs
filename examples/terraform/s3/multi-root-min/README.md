@@ -1,6 +1,6 @@
 # S3 multi-root-min — remote state between Terraform roots
 
-Generic **three-root** graph against Simulith. Names are `demo-*` / `demoapp`. Method bar from **** plus overlay-free remote state: apply a downstream root whose state lives in S3, then a second root that **reads** that state with `terraform_remote_state` (no `endpoints` in the data source).
+Generic **three-root** graph against Simulith. Names are `demo-*` / `demoapp`. It also shows overlay-free remote state: apply a downstream root whose state lives in S3, then a second root that **reads** that state with `terraform_remote_state` (no `endpoints` in the data source).
 
 ```text
 terraform-state-min/     local state → versioned bucket + lock table
@@ -61,7 +61,7 @@ terraform apply
 
 Destroy **reverse** order: `02-dependent` → `01-network` → `terraform-state-min`. Versioned bucket empty uses **ListObjectVersions**.
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module s3-multi-root-min --managed`
 
 ## Allowed delta (endpoint / creds)
 

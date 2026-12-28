@@ -10,10 +10,10 @@ SQS uses **AWS Query** (`application/x-www-form-urlencoded` + **XML** responses)
 
 | Operation | Status | Notes |
 | --- | --- | --- |
-| CreateQueue | **Available** | Standard queues only |
+| CreateQueue | **Available** (idempotent) | Standard queues only |
 | SendMessage | **Available** | Standard queues; body + optional DelaySeconds |
 | SendMessageBatch | **Available** | Up to 10 entries; partial success |
-| ReceiveMessage | **Available** | Visibility timeout; long/short poll |
+| ReceiveMessage | **Available** (long poll) | Visibility timeout; long/short poll |
 | DeleteMessage | **Available** | Receipt handle from ReceiveMessage |
 | DeleteMessageBatch | **Available** | Up to 10 entries; partial success |
 | ChangeMessageVisibility | **Available** | Extend or shorten in-flight visibility; invalid handle → error |

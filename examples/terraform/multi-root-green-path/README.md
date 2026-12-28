@@ -23,14 +23,14 @@ Single-root twins: [`../vpc-root/`](../vpc-root/) · [`../subnets/`](../subnets/
 
 ## External customer checkouts (unmodified Terraform)
 
-When validating **your own** multi-root IaC (e.g. demoapp `infrastructure/`) against Simulith — **without** copying modules into this repo:
+When validating **your own** multi-root IaC against Simulith — **without** copying modules into this repo:
 
 1. Copy [`backend.simulith.hcl`](backend.simulith.hcl) to your project once (e.g. `infrastructure/backend.simulith.hcl`).
 2. Configure `[profile simulith]` with `endpoint_url = http://127.0.0.1.sslip.io:4566` (project `.aws/config` or `~/.aws/config`).
 3. Bootstrap remote state if needed (`terraformState/` with local backend → creates bucket on Simulith).
 4. Each module with `backend "s3"`: `terraform init -backend-config=../backend.simulith.hcl -reconfigure`.
 
-Full recipe: [`runtime/docs/terraform-integration.md`](../../../terraform-integration.md#s3-remote-state-backend-backendsimulithhcl) · demoapp checklist: `demoapp-prod-terraform-checklist.md`.
+Full recipe: [`runtime/docs/terraform-integration.md`](../../../terraform-integration.md#s3-remote-state-backend-backendsimulithhcl)
 
 ## Usage (native Simulith)
 
@@ -130,26 +130,26 @@ powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-g
 
 **T2 evidence:** full-chain **PASS** — 2026-08-28 · v0.153.0 · ~15 min apply + destroy (all eleven steps OK).
 
-**T2 helper** — ten-step infra + app chain (no `10-web`):
+**T2 helper (through 09-dynamodb)** — ten-step infra + app chain (no `10-web`):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-green-path/run-t2-sml295.ps1
-# Log: runtime/examples/terraform/multi-root-green-path/t2-sml295.log
+powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-green-path/run-t2-infra-app-chain.ps1
+# Log: runtime/examples/terraform/multi-root-green-path/t2-infra-app-chain.log
 ```
 
-**T2 helper** — bootstrap + standalone `10-web/` apply + destroy. Requires Simulith **v0.152.0+** (Route53 + ACM + CloudFront subset) on `:4566`.
+**T2 helper (10-web)** — bootstrap + standalone `10-web/` apply + destroy. Requires Simulith **v0.152.0+** (Route53 + ACM + CloudFront subset) on `:4566`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-green-path/run-t2-sml299.ps1
-# Log: runtime/examples/terraform/multi-root-green-path/t2-sml299.log
+powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-green-path/run-t2-web.ps1
+# Log: runtime/examples/terraform/multi-root-green-path/t2-web.log
 ```
 
-**T2 helper** — apply deps through `04-postgresdb`, then **two** applies on `05-proxydb/` (2nd apply exercises `UpdateRole`). Requires Simulith **v0.151.0+** on `:4566`.
+**T2 helper (UpdateRole)** — apply deps through `04-postgresdb`, then **two** applies on `05-proxydb/` (2nd apply exercises `UpdateRole`). Requires Simulith **v0.151.0+** on `:4566`.
 
 ```powershell
 # From repo root after: cd runtime; go build -o simulith.exe ./cmd/simulith; .\simulith.exe start --port 4566
-powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-green-path/run-t2-sml297.ps1
-# Log: runtime/examples/terraform/multi-root-green-path/t2-sml297.log
+powershell -ExecutionPolicy Bypass -File runtime/examples/terraform/multi-root-green-path/run-t2-proxydb-reapply.ps1
+# Log: runtime/examples/terraform/multi-root-green-path/t2-proxydb-reapply.log
 ```
 
 Destroy **reverse** order: `10-web` → `09-dynamodb` → `08-parameters` → `07-cognito` → `06-ses` → `05-proxydb` → `04-postgresdb` → `03-secrets` → `02-subnets` → `01-vpc` → `terraform-state-min`.

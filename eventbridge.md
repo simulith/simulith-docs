@@ -1,6 +1,6 @@
 # EventBridge — Simulith
 
-Local Amazon EventBridge / CloudWatch Events **schedule rules** that invoke Lambda. .
+Local Amazon EventBridge / CloudWatch Events **schedule rules** that invoke Lambda.
 
 ## Overview
 
@@ -8,7 +8,7 @@ Simulith emulates EventBridge schedule APIs on the same port as other services (
 
 - **SigV4 service names:** `events` (rules, buses, archives) · `schemas` (schema registry REST under `/v1/…`)
 - **Protocol:** AWS JSON 1.1 (`X-Amz-Target: AWSEvents.<Operation>`)
-- **Bus:** default bus + custom event buses
+- **Bus:** default bus + custom event buses (`CreateEventBus`)
 - **Delivery:** schedule poller invokes Lambda targets via `InvokeSync` (no real EventBridge bus)
 
 Compatible with AWS CLI (`aws events`) and SDKs when using `--endpoint-url http://localhost:4566`.
@@ -61,7 +61,7 @@ Scenarios: `rule-target-lifecycle`, `schedule-lambda-invoke` (needs `node` on PA
 
 Panel **EventBridge** (`/eventbridge`) — list rules and targets, **PutRule** / delete rule + targets, **PutEvents**, **ListEventBuses**, **CreateEventBus** / **DeleteEventBus**; last invoke via admin peek (`GET /_simulith/v1/eventbridge/rules`). See [console.md](console.md).
 
-Default **Seed** includes schedule rule **`demo-rule`** (`rate(5 minutes)`) targeting **`demo-fn`**. .
+Default **Seed** includes schedule rule **`demo-rule`** (`rate(5 minutes)`) targeting **`demo-fn`**.
 
 ## Example (AWS CLI)
 
@@ -135,5 +135,3 @@ endpoints {
 ```
 
 ## Related
-
-- Backlog:

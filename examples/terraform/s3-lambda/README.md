@@ -6,7 +6,7 @@ Cross-service pattern: **S3 bucket notification** on `ObjectCreated` invokes a *
 
 ## Prerequisites
 
-- Simulith running ([quickstart](../../../quickstart.md)) with /162
+- Simulith running ([quickstart](../../../quickstart.md)) with
 - Terraform ≥ 1.6, AWS provider ~> 5.x
 - **Node.js** on PATH
 

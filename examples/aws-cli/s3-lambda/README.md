@@ -6,7 +6,7 @@ Five scripts demonstrating **S3 object-create notification → async Lambda invo
 
 ## Prerequisites
 
-- Simulith running ([quickstart](../../../quickstart.md)) with **** dispatch
+- Simulith running ([quickstart](../../../quickstart.md)) with dispatch
 - [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 - Bash + `zip` (Git Bash on Windows)
 - **Node.js** on PATH (Simulith invokes node subprocess)

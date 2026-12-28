@@ -30,7 +30,7 @@ terraform init \
 terraform destroy
 ```
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module s3-terraform-state-min --managed`
 
 Downstream apply that **writes** and **reads** remote state: [`../multi-root-min/`](../multi-root-min/) (`s3-multi-root-min`).
 

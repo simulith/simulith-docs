@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulith boto3 smoke — DynamoDB + SQS against local endpoint (FW-PRD-011 / SML-054)."""
+"""Simulith boto3 smoke — DynamoDB + SQS against local endpoint."""
 
 from __future__ import annotations
 

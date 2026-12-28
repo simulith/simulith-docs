@@ -8,9 +8,9 @@ Public mirror of Simulith **user documentation** and **runnable examples**.
 | Docker Hub | [simulith/simulith](https://hub.docker.com/r/simulith/simulith) · [simulith/console](https://hub.docker.com/r/simulith/console) |
 | This repo | `simulith/simulith-docs` — read-only mirror |
 
-> **Source of truth:** the private `simulith/simulith` monorepo (`runtime/docs/`, `runtime/examples/`). This repository is a **read-only mirror** — do not edit here; changes are synced from release tags.
+> **Source of truth:** [`simulith/simulith`](https://github.com/simulith/simulith) (`runtime/docs/`, `runtime/examples/`). This repository is a **read-only mirror** — do not edit here; changes are synced from release tags.
 
-Generated from monorepo commit `07d3d5a` on 2026-12-22.
+Generated from commit `154bbed` on 2026-12-28.
 
 ## Start here
 

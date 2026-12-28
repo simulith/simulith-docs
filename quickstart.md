@@ -49,13 +49,13 @@ State persists in SQLite. Developer commands: seed, reset, snapshot — see [per
 | Path | You need |
 | --- | --- |
 | **Docker** (recommended) | Docker Desktop or Engine |
-| **Native (from source)** | Go 1.24+ ([go.dev/dl](https://go.dev/dl/)) and a monorepo checkout — see [Appendix: native](#appendix-native-from-source) |
+| **Native (from source)** | Go 1.25+ ([go.dev/dl](https://go.dev/dl/)) and a monorepo checkout — see [Appendix: native](#appendix-native-from-source) |
 
 For the **smoke test** below:
 
 - [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (any credentials work against the local endpoint; region `us-east-1` is used in examples)
 
-**Windows:** Examples use Bash-style lines. Git Bash or WSL works best; adapt paths for PowerShell if needed.
+**Windows:** Examples use Bash-style lines (`\`). Git Bash or WSL works best. In **PowerShell**, use backticks for line breaks or single-line commands; for AWS CLI JSON use `file://C:/path/to/file.json` (forward slashes). SSM paths like `/app/demo/...` work in PowerShell without Git Bash’s MSYS path rewriting — see [aws-cli-examples.md](aws-cli-examples.md).
 
 ---
 
@@ -242,15 +242,14 @@ Container-specific config: [docker.md](docker.md).
 
 | Issue | Fix |
 | --- | --- |
-| Port in use | Map another host port, e.g. `-p 8787:4566` |
+| Port **4566** already in use | Another process may still answer `/health` — your CLI and `simulith verify` can hit the **wrong instance** with no clear error. **Check:** PowerShell `Get-NetTCPConnection -LocalPort 4566 -State Listen -ErrorAction SilentlyContinue | Select-Object -Property OwningProcess,LocalAddress` then `Get-Process -Id <pid>`; or run `netstat -ano` and find the line for `:4566`. **Fix:** stop the other listener, map Docker to another **host** port (`-p 8787:4566`), or run native with `$env:SIMULITH_PORT='8787'` and use matching `--endpoint-url http://127.0.0.1:8787` on every AWS call. **`SIMULITH_PORT` does not change `simulith verify`’s default** — pass `--endpoint http://127.0.0.1:<port>` or set `SIMULITH_ENDPOINT`. Confirm with `Invoke-WebRequest http://127.0.0.1:<port>/health` or `simulith verify dynamodb --skip-aws --endpoint http://127.0.0.1:<port>`. |
 | **Windows:** `bind: access forbidden` on `:4566` | Hyper-V reserves **4486–4585**. Admin PowerShell: `net stop winnat` → `netsh int ipv4 set dynamicport tcp start=49152 num=16384` → `net start winnat` → restart Docker Desktop; then `docker run` per [docker.md](docker.md) |
-| LocalStack also on 4566 | Change port on one tool |
 | `simulith seed` / `reset` fails with DB locked | Stop the running server first |
 | Console shows **Unavailable** | Ensure runtime is healthy; container must be named `simulith` on the same network |
 | AWS CLI errors | Install AWS CLI v2; set `--region us-east-1` and `--endpoint-url` on every command |
 | SSM `ValidationException` … must begin with a forward slash` (Git Bash) | MSYS rewrites `/app/...` to `C:/Program Files/Git/app/...`. Before AWS CLI: `export MSYS2_ARG_CONV_EXCL="*"` or `export MSYS_NO_PATHCONV=1` |
 | Docker health check fails | See [docker.md](docker.md) |
-| `go: command not found` (native path only) | Install Go 1.24+, reopen terminal |
+| `go: command not found` (native path only) | Install Go 1.25+, reopen terminal |
 
 ---
 

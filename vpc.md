@@ -1,6 +1,6 @@
 # VPC (EC2 networking) — Simulith
 
-Local Amazon VPC networking emulation via the **EC2 Query API**.  / .
+Local Amazon VPC networking emulation via the **EC2 Query API**.
 
 ## Overview
 
@@ -51,7 +51,7 @@ Green-path examples:
 - [`examples/terraform/vpc/interface-endpoint-min/`](examples/terraform/vpc/interface-endpoint-min/) — Interface Secrets Manager endpoint
 - [`examples/terraform/vpc/nat-gateway-min/`](examples/terraform/vpc/nat-gateway-min/) — EIP + NAT Gateway + private default route
 - [`examples/terraform/vpc/network-acl-min/`](examples/terraform/vpc/network-acl-min/) — custom Network ACL + subnet association
-- [`examples/terraform/ec2/instance-min/`](examples/terraform/ec2/instance-min/) — `aws_instance` apply/destroy + SSH sidecar when Docker is available (FW-EC2-020)
+- [`examples/terraform/ec2/instance-min/`](examples/terraform/ec2/instance-min/) — `aws_instance` apply/destroy + SSH sidecar when Docker is available
 - [`examples/terraform/ec2/asg-min/`](examples/terraform/ec2/asg-min/) — launch template + ASG apply/destroy
 
 ```hcl
@@ -64,9 +64,9 @@ provider "aws" {
 
 ## Limits
 
-- Metadata / logical routing only — no real ENI or network namespace isolation
+- Metadata / logical routing only — no real ENI or network namespace isolation (Lambda VpcConfig stored; invoke uses host network to reach RDS Proxy)
 - `DescribeNetworkInterfaces` returns stub ENIs for Interface VPC endpoints and NAT Gateways (empty otherwise) so Terraform can read NAT `network_interface_id` / endpoint `subnet_configuration`. Security group destroy still works after those resources are deleted.
-- `DescribeVpcAttribute` `enableNetworkAddressUsageMetrics` is a **false stub**
+- `DescribeVpcAttribute` `enableNetworkAddressUsageMetrics` is a **false stub** (Terraform AWS provider v5.100+ reads it after CreateVpc)
 - Interface VPC endpoints are **metadata only** (subnet/SG/private DNS + stub DNS/ENI IDs). Packets do not traverse PrivateLink; clients still use the Simulith HTTP endpoint.
 - NAT Gateway and Elastic IPs are **metadata only** (stub ENI + documentation-range public IP). Packets are not NAT'd or forwarded via IGW; clients still use the Simulith HTTP endpoint.
 - Network ACLs are **metadata only**. Ingress/egress rules and subnet associations persist for Terraform; packets are not filtered.

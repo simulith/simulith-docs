@@ -114,7 +114,7 @@ Import a snapshot JSON document into the live store.
 
 ### `GET /_simulith/v1/sqs/messages`
 
-**Peek** queue messages without calling `ReceiveMessage` — does **not** change visibility or receipt handles.
+**Peek** queue messages without calling `ReceiveMessage` — does **not** change visibility or receipt handles (Floci-style inspection).
 
 | Query | Required | Description |
 | --- | --- | --- |
@@ -360,8 +360,8 @@ curl -s http://127.0.0.1:9080/_simulith/v1/status
 
 | Capability | Follow-up |
 | --- | --- |
-| Trigger `simulith verify` from admin API | Optional follow-up — use CLI or Console **Verify** panel import |
-| DELETE on peek endpoint | Optional — use PurgeQueue |
+| Trigger `simulith verify` from admin API | Optional follow-up — use CLI or Console **Verify** panel import (shipped) |
+| DELETE on peek endpoint | Optional — use PurgeQueue (shipped) |
 | Console snapshot save/restore UI | Optional follow-up; CLI + admin API exist |
 
 ---

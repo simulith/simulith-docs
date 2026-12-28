@@ -2,7 +2,7 @@
 
 Docker reference for the Simulith runtime. For first-time onboarding, see [quickstart.md](quickstart.md).
 
-> **Releases (versioned images + binaries):** see release.md — tag-driven pipeline, multi-arch image, smoke and gated publishing.
+> **Releases (versioned images + binaries):** see [RELEASING.md](https://github.com/simulith/simulith/blob/main/RELEASING.md) — tag-driven pipeline, multi-arch image, smoke and gated publishing.
 
 > **Docker Hub overviews (source):** [`../dockerhub/README.md`](https://hub.docker.com/r/simulith/simulith) — copy-paste README for `simulith/simulith` and `simulith/console`.
 
@@ -22,7 +22,7 @@ Docker reference for the Simulith runtime. For first-time onboarding, see [quick
 | Runtime only | `docker compose up --build` | AWS `http://localhost:4566` |
 | Dev Console overlay | `-f docker-compose.yml -f docker-compose.console.yml up --build` | Console `:9080` + runtime `:4566` |
 
-All-in-one details: [console.md](console.md) · Smoke: `maintainer workflow (private monorepo)`
+All-in-one details: [console.md](console.md) · Smoke: `node runtime/scripts/run-compose-all-in-one-smoke.mjs`
 
 **Shipped services:** the runtime image exposes **21** AWS-compatible service subsets (DynamoDB through CloudFormation — same list as [compatibility-matrix.md](compatibility-matrix.md)). Hub-oriented summary: [`../dockerhub/simulith/README.md`](https://hub.docker.com/r/simulith/simulith#aws-services-summary).
 
@@ -45,7 +45,7 @@ SIMULITH_VERSION=0.406.0 docker compose \
 
 On **Windows** (Docker Desktop), if the default socket bind fails, edit the overlay host path to `//var/run/docker.sock` (documented in `docker-compose.all-in-one.sidecar.yml`).
 
-Runtime and Console are separate images that share the release version. See release.md.
+Runtime and Console are separate images that share the release version. See [RELEASING.md](https://github.com/simulith/simulith/blob/main/RELEASING.md).
 
 **Sidecar images (RDS / EC2):** When Docker on the runtime host starts Postgres or OpenSSH sidecars, the first launch may **pull** `postgres:15-alpine` or **`SIMULITH_EC2_SSH_IMAGE`** (default `lscr.io/linuxserver/openssh-server:latest`). Pre-pull on the **host that runs `docker`** to avoid anonymous registry rate limits:
 
@@ -59,7 +59,7 @@ Details: [rds.md](rds.md) · [ec2.md — EC2 SSH sidecar](ec2.md#ec2-ssh-sidecar
 ## Quick run (runtime only)
 
 ```bash
-cd /c/Projects/simulith/runtime
+cd runtime
 docker compose up --build
 ```
 
@@ -138,10 +138,6 @@ curl http://localhost:4566/health
 
 For host-visible state, uncomment in `docker-compose.yml`:
 
-```yaml
-# - ./.simulith:/app/.simulith
-```
-
 Create the directory on the host if needed. On Windows, ensure the path is shared with Docker Desktop.
 
 ## Container details
@@ -161,7 +157,7 @@ Run **separate containers** with different **host ports** and **volumes**. The p
 | Instance | Typical use | Host port | Volume | Container name |
 | --- | --- | --- | --- | --- |
 | **simulith-dev** | Simulith repo — verify, examples, CI | `4566` | `simulith-dev-data` | `simulith-dev` |
-| **Customer / demoapp** | External checkout Path C + Serverless | `4567` | `simulith-demoapp-data` (or project-specific) | `simulith-demoapp` |
+| **second project** | Another checkout (multi-root Terraform + Serverless) | `4567` | `simulith-project-data` | `simulith-project` |
 
 **Simulith repo (dev on `:4566`):**
 
@@ -194,7 +190,7 @@ SIMULITH_RUNTIME_HOST_PORT=4567 docker compose up --build
 # CLI still targets http://127.0.0.1:4567 (host), not SIMULITH_PORT inside the container
 ```
 
-Customer-specific port conventions live in the **external** project (e.g. demoapp `.simulith.env`), not in Simulith defaults.
+Project-specific port conventions belong in that project (for example a `.simulith.env` file), not in Simulith defaults.
 
 ## Troubleshooting
 

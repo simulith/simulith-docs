@@ -15,7 +15,7 @@ Compatible with Terraform `aws_iam_role`, `aws_iam_policy`, `aws_iam_role_policy
 
 | Operation | Notes |
 | --- | --- |
-| CreateRole / GetRole / UpdateRole / DeleteRole | Trust policy stored verbatim; **CreateRole/GetRole/UpdateRole** responses return **URL-encoded** `AssumeRolePolicyDocument`. `MaxSessionDuration` persisted (default 3600). `ListInstanceProfilesForRole` returns empty. `DeleteRole` requires no managed attachments and no inline policies |
+| CreateRole / GetRole / UpdateRole / DeleteRole | Trust policy stored verbatim; **CreateRole/GetRole/UpdateRole** responses return **URL-encoded** `AssumeRolePolicyDocument` (AWS parity). `MaxSessionDuration` persisted (default 3600). `ListInstanceProfilesForRole` returns empty. `DeleteRole` requires no managed attachments and no inline policies |
 | CreatePolicy / GetPolicy / DeletePolicy | Managed policy JSON document; **Description** persisted and returned on **GetPolicy**. `GetPolicyVersion` / `ListPolicyVersions` return default `v1` |
 | AttachRolePolicy / DetachRolePolicy | Role ↔ policy ARN |
 | ListAttachedRolePolicies | For Terraform refresh |
@@ -76,4 +76,4 @@ Scenarios: `rds-proxy-role-lifecycle`, `managed-policy-get`, `role-inline-policy
 
 ## Follow-on surfaces
 
-Verify, Console, product messaging, seed, simulith-docs sync.
+Verify, Console (**shipped**), product messaging (**shipped**), seed (**shipped**), simulith-docs sync (**shipped**).

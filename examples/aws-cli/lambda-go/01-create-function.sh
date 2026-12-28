@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CreateFunction — Go provided.al2023 bootstrap (SML-157+ invoke).
+# CreateFunction — Go provided.al2023 bootstrap (invoke).
 set -euo pipefail
 
 : "${AWS_ENDPOINT:?Set AWS_ENDPOINT (e.g. http://127.0.0.1:4566)}"

@@ -8,10 +8,10 @@ Simulith emulates the API Gateway **management** REST API on the same port as ot
 
 **Stage HTTP invoke**: unauthenticated requests to `/restapis/{restapi_id}/{stage}/_user_request_/…` proxy to configured Lambda integrations.
 
-**Custom domain invoke**: requests with a `Host` header matching a provisioned domain name route through the mapped API + stage. The API mapping key (e.g. `api`) is stripped from the path — `Host: dev.demoapp.com` + `GET /api/hello` → same as `GET /restapis/{id}/dev/_user_request_/hello`.
+**Custom domain invoke**: requests with a `Host` header matching a provisioned domain name route through the mapped API + stage. The API mapping key (e.g. `api`) is stripped from the path — `Host: api.demo.example.com` + `GET /api/hello` → same as `GET /restapis/{id}/dev/_user_request_/hello`.
 
 ```bash
-curl -H "Host: dev.demoapp.com" http://127.0.0.1:4566/api/hello
+curl -H "Host: api.demo.example.com" http://127.0.0.1:4566/api/hello
 ```
 
 **Lambda request authorizer**: methods with `authorizationType` `CUSTOM` and an `authorizerId` invoke the configured authorizer Lambda before the integration. Deny → `401` with `{"message":"Unauthorized"}`. Allow → authorizer `context` is passed to the proxy event under `requestContext.authorizer`.
@@ -32,7 +32,7 @@ Compatible with:
 | DeleteRestApi | `DELETE /restapis/{restapi_id}` | ✓ |
 | CreateResource | `POST /restapis/{restapi_id}/resources` | ✓ |
 | PutMethod | `PUT /restapis/{restapi_id}/resources/{resource_id}/methods/{http_method}` | ✓ |
-| PutIntegration | `PUT .../methods/{http_method}/integration` | ✓ |
+| PutIntegration | `PUT .../methods/{http_method}/integration` | ✓ (`AWS_PROXY` only) |
 | CreateDeployment | `POST /restapis/{restapi_id}/deployments` | ✓ |
 | CreateStage | `POST /restapis/{restapi_id}/stages` | ✓ |
 | DeleteStage | `DELETE /restapis/{restapi_id}/stages/{stage_name}` | ✓ |
@@ -92,7 +92,7 @@ aws apigateway create-rest-api \
   --name my-api \
   --description "local demo"
 
-# … resources, method ANY, AWS_PROXY integration
+# … resources, method ANY, AWS_PROXY integration (see examples)
 
 aws apigateway create-deployment \
   --endpoint-url "$ENDPOINT" \
@@ -158,6 +158,6 @@ Provider routes **apigateway** and **lambda** endpoints to Simulith. Use **`-par
 - Cognito user pool authorizer (native) — use Lambda REQUEST authorizer validating Cognito JWT (common production pattern).
 - API keys / usage plans.
 
-Console panel: **shipped**  /  — [`console/README.md`](console.md), [`runtime/docs/console.md`](console.md). **CreateRestApi** from the panel:  /  (name + description; root resource created automatically).
+Console panel: **shipped** — [`console/README.md`](console.md), [`runtime/docs/console.md`](console.md). **CreateRestApi** from the panel (name + description; root resource created automatically).
 
-Seed demo API: **shipped**  /  — [`runtime/docs/seed.md`](seed.md) (`demo-api` → `demo-fn`).
+Seed demo API: **shipped** — [`runtime/docs/seed.md`](seed.md) (`demo-api` → `demo-fn`).

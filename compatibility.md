@@ -1,12 +1,33 @@
 # Compatibility verification — Simulith runtime
 
-Two numbers are easy to mix up. **Verify coverage** is the matrix depth (**262/262**) and the CI smoke in `runtime/scripts/ci-verify-smoke.sh`: service verifies run with `--skip-aws`, and `verify cost` is always Simulith-only. A passing smoke run means the scenario exists and Simulith accepted it. It is not evidence the response matches AWS. **Confirmed against AWS** is a full parity run (no `--skip-aws`) on a maintainer machine. The recorded safe-tier run (2026-12-11, profile `default`, account `421800335080`, `us-east-1`, Simulith `http://127.0.0.1:4570`) passed DynamoDB 6/6, SQS 13/13, SSM 10/10, SNS 2/2, Secrets Manager 3/3, S3 10/10, EventBridge 5/5, and CloudWatch Logs 9/9. Other services have verify scenarios; AWS confirmation is per run, not the CI default.
+Two numbers are easy to mix up. **Verify coverage** is the matrix depth (**262/262**) and the CI smoke in `runtime/scripts/ci-verify-smoke.sh`: service verifies run with `--skip-aws`, and `verify cost` is always Simulith-only. A passing smoke run means the scenario exists and Simulith accepted it. It is not evidence the response matches AWS. **Confirmed against AWS** is a full parity run (no `--skip-aws`) on a maintainer machine. The recorded safe-tier run (2026-12-11, `us-east-1`, Simulith `http://127.0.0.1:4570`) passed DynamoDB 6/6, SQS 13/13, SSM 10/10, SNS 2/2, Secrets Manager 3/3, S3 10/10, EventBridge 5/5, and CloudWatch Logs 9/9. Other services have verify scenarios; AWS confirmation is per run, not the CI default.
 
 The service list is in [compatibility-matrix.md](compatibility-matrix.md) (twenty-four areas, through CloudFormation, **EBS/EC2 API**, and **Cost Explorer local estimate**).
 
 ## Development gate (AWS parity)
 
-Before closing a runtime story that changes HTTP behavior or verify scenarios, run **full parity** (no `--skip-aws`) against a **sandbox AWS account** and archive the JSON report in the feature package. CI runs **`--skip-aws` only** — see .
+Before merging a change to HTTP behavior or verify scenarios, maintainers run **full parity** (no `--skip-aws`) against a **sandbox AWS account** they control and attach the JSON report or a summary to the pull request. CI runs **`--skip-aws` only**.
+
+**How long:** `--skip-aws` is usually well under a minute per service on a laptop. Full AWS parity creates and deletes real resources in your account; one service (for example DynamoDB’s six default scenarios) often takes **roughly 2–8 minutes**, while Lambda, RDS, or VPC runs can take longer. The default per-command ceiling is **`--timeout` 20m**. Rebuild the CLI after editing scenarios or verify code: from `runtime/`, `go build -o bin/simulith ./cmd/simulith` (or use `go run ./cmd/simulith verify …`).
+
+When sharing verify output or AWS CLI transcripts in issues or pull requests, replace real account IDs with `123456789012` (see [CONTRIBUTING.md](https://github.com/simulith/simulith/blob/main/CONTRIBUTING.md)).
+
+### Writing verify scenarios (DynamoDB)
+
+DynamoDB **reserved words** (`Name`, `Status`, `Data`, `Size`, …) cannot appear bare in `KeyConditionExpression`, `FilterExpression`, `ProjectionExpression`, or `UpdateExpression` on **AWS**. Use `ExpressionAttributeNames` placeholders (for example `#n` → `Name`) in verify scenarios so AWS accepts the request. Simulith may accept some bare reserved words where AWS rejects them — see **Known DynamoDB differences** below.
+
+### Known DynamoDB differences (documented; emulator unchanged)
+
+These are intentional gaps between Simulith and AWS for the current release. Verify scenarios are written to compare behavior where parity is expected; the items below are **not** enforced to match AWS in the emulator:
+
+| Topic | AWS | Simulith |
+| --- | --- | --- |
+| Bare reserved words in expressions | `ValidationException` | Often accepted without `ExpressionAttributeNames` |
+| Per-item size limit (~400 KB) | Enforced | Not enforced |
+| Scan/Query 1 MB page boundaries | Service-defined paging | May split pages differently |
+| `ListTagsOfResource` after tag write | Eventually consistent (may need retry) | Immediately consistent |
+
+Scenario fixes (`table-tags`, `batch-get-item`, `projection-expression`, `query-scan-1mb-pagination`) account for these where needed; they do not require emulator changes.
 
 ### Recorded AWS fixtures (SQS pilot)
 
@@ -100,6 +121,8 @@ Four additional scenarios cover admin APIs, GSI Query, conditional writes, batch
 | `transact-write-get-items` | TransactWriteItems + TransactGetItems |
 | `projection-expression` | GetItem + Query with ProjectionExpression |
 | `update-expression-add-delete` | UpdateItem ADD number + DELETE set elements |
+| `update-expression-if-not-exists` | UpdateItem SET `if_not_exists` with increment/subtract, cross-clause snapshot, REMOVE combo |
+| `update-expression-if-not-exists-invalid` | UpdateItem rejects chained `+` in SET arithmetic |
 | `query-scan-1mb-pagination` | Scan with ~1 MB page boundary |
 | `parallel-scan` | Scan with Segment / TotalSegments |
 
@@ -121,7 +144,7 @@ Empty `--filter` runs **default six only**. Prefix matching applies to both defa
 | `AWS_REGION` | — | Same as `--region` |
 | `--skip-aws` | `false` | Simulith-only smoke |
 | `--filter` | — | Run scenarios matching name prefix (e.g. `put-get`) |
-| `--timeout` | `20m` | Maximum duration for the full verify run |
+| `--timeout` | `20m` (`simulith verify cost` defaults to `5m`) | Maximum duration for the full verify run |
 | `--output` | — | Write JSON compatibility report to path |
 | `--save-last` | `false` | Also write JSON to `.simulith/verify-last.json` |
 
@@ -423,26 +446,9 @@ Optional extended DynamoDB report:
 VERIFY_DDB_EXTENDED=true SIMULITH_BIN=./bin/simulith bash ./scripts/ci-verify-smoke.sh
 ```
 
-### AWS parity (nightly, real AWS)
-
-Separate from PR smoke: `.github/workflows/aws-parity-nightly.yml` runs daily (07:00 UTC) and on **`workflow_dispatch`**. It assumes an IAM role in the **sandbox account** through GitHub OIDC (no access keys in secrets), then runs `scripts/ci-verify-aws-parity.sh` — the same service catalog as CI smoke but **without** `--skip-aws` (`mode: parity` in JSON).
-
-| Item | Detail |
-| --- | --- |
-| Account | `524718442164` (`simulith-sandbox`) |
-| Infra | `infrastructure/sandbox-parity/README.md` |
-| Repository variables | `AWS_PARITY_ROLE_ARN`, `SIMULITH_VERIFY_LAMBDA_ROLE_ARN` |
-| Artifacts | `parity-*.json` / `parity-*.html` under `runtime/artifacts/` |
-
-The OIDC trust policy allows only `repo:simulith/simulith:ref:refs/heads/master`, so the workflow file must be on **`master`** before assume-role works. Development parity before close remains **P-dev** on a developer machine (`dev-aws-parity-verify.md`).
-
-The nightly **fails only when a gate service is not clean** (scenario failure or `cleanupFailed`). Gate services are the runs that were clean against the sandbox on 2026-12-15: DynamoDB (default filter), SQS, SSM, S3, Secrets Manager, SES, SNS, EventBridge, CloudWatch dashboards, IAM, and the Simulith-only cost check. Every other service in the catalog still runs and is uploaded. Those rows are **report-only**: known product gaps (response fields, eventual consistency, API throttling) and the extended DynamoDB filter. They show up as `::warning::` annotations and in `artifacts/parity-summary.md`. They do not fail the job, so a regression in a gate service stays visible. Set `PARITY_STRICT=true` to fail on any dirty report. Promote a service back to `gate` in `runtime/scripts/ci-verify-aws-parity.sh` after its scenarios are clean.
-
-Inspect JSON: `simulith report -i artifacts/verify-dynamodb.json`
-
 ### Docker Compose verify
 
-The **`Parity smoke (Docker)`** job in `.github/workflows/ci.yml` validates the **shipped runtime Docker image**: Compose builds and starts Simulith on `:4566`, seeds state in a one-off container, then runs verify smoke from a host-built CLI (`--skip-aws`). No manual `simulith start` step. On a pull request it runs when the packaging changed (`runtime/Dockerfile*`, compose files, `cmd/`, `go.mod`/`go.sum`, `nodejs/`); a push to `master` runs it when the runtime area is already in the diff. `VERIFY_SERVICES` limits commands to the Docker subset (DynamoDB, SQS, SSM, S3, Lambda, API Gateway, Secrets Manager). RDS stays on the host job.
+The **`Parity smoke (Docker)`** job in `.github/workflows/ci.yml` validates the **shipped runtime Docker image**: Compose builds and starts Simulith on `:4566`, seeds state in a one-off container, then runs verify smoke from a host-built CLI (`--skip-aws`). No manual `simulith start` step. On a pull request it runs when the packaging changed (`runtime/Dockerfile*`, compose files, `cmd/`, `go.mod`/`go.sum`, `nodejs/`); a push to `main` runs it when the runtime area is already in the diff. `VERIFY_SERVICES` limits commands to the Docker subset (DynamoDB, SQS, SSM, S3, Lambda, API Gateway, Secrets Manager). RDS stays on the host job.
 
 | Service | Artifact |
 | --- | --- |

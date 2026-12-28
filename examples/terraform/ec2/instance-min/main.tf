@@ -1,4 +1,4 @@
-# Minimum EC2 instance on Simulith.
+# Minimum EC2 instance on Simulith (metadata-only RunInstances).
 # VPC + subnet + security group + aws_instance apply/destroy green path.
 
 locals {

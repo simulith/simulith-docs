@@ -31,7 +31,7 @@ Compatible with AWS CLI (`aws cloudwatch`) when using `--endpoint-url http://loc
 | Area | Notes |
 | --- | --- |
 | Metric math expressions | SEARCH, anomaly detectors |
-| Alarms | Partial — see [cloudwatch-alarms.md](cloudwatch-alarms.md) |
+| Alarms | Partial — see [cloudwatch-alarms.md](cloudwatch-alarms.md) (scaffold) |
 | Dashboard rendering | See [cloudwatch-dashboards.md](cloudwatch-dashboards.md) — CRUD only |
 | Metric streams, anomaly detectors | Not emulated |
 | Cross-account / cross-region | Single local account/region |

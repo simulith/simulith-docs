@@ -32,4 +32,4 @@ terraform destroy -parallelism=1
 
 **DNS:** set `domain_name` equal to `zone_name` for apex **A alias**; otherwise a subdomain **CNAME** is created (default `cdn.<zone>`).
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module cloudfront-web-prod-min --managed`

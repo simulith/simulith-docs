@@ -1,6 +1,6 @@
 # RDS Postgres sidecar — Simulith
 
-Local Amazon RDS emulation via **AWS JSON 1.1** (and **AWS Query** for the Terraform AWS provider) with a **Postgres 15 Docker sidecar** per DB instance and **RDS Proxy TCP relay**.  / ,  / ,  / ,  / ,  / ,  / .
+Local Amazon RDS emulation via **AWS JSON 1.1** (and **AWS Query** for the Terraform AWS provider) with a **Postgres 15 Docker sidecar** per DB instance and **RDS Proxy TCP relay**.
 
 ## Overview
 
@@ -9,7 +9,7 @@ Local Amazon RDS emulation via **AWS JSON 1.1** (and **AWS Query** for the Terra
 - **Persistence:** SQLite (`rds_db_*` tables)
 - **Sidecar:** `postgres:15-alpine` via Docker CLI (one container per instance)
 
-Compatible with Terraform `aws_db_subnet_group`, `aws_db_parameter_group`, `aws_db_instance`, and `aws_db_proxy` when using provider endpoint override.
+Compatible with Terraform `aws_db_subnet_group`, `aws_db_parameter_group` (`parameter {}` via ModifyDBParameterGroup), `aws_db_instance` (backup/maintenance fields via ModifyDBInstance), and `aws_db_proxy` (idle/debug + pool config via ModifyDBProxy) when using provider endpoint override.
 
 ## What you can do
 
@@ -66,7 +66,7 @@ Connect with `psql -h 127.0.0.1 -p <port> -U <MasterUsername> -d <DBName>`.
 
 **Requires Docker** on PATH for real sidecar lifecycle. Unit tests use a mock sidecar.
 
-When Simulith runs **inside** the `simulith/simulith` container, mount the host Docker socket and run as **`root`** so the CLI can talk to the socket. Example:
+When Simulith runs **inside** the `simulith/simulith` container, mount the host Docker socket and run as **`root`** so the CLI can talk to the socket (the image ships `docker-cli`). Example:
 
 ```bash
 docker run -d --name simulith --user root \
@@ -95,7 +95,7 @@ Combine with [`examples/terraform/vpc/network-min/`](examples/terraform/vpc/netw
 
 ## Default seed (`demo-db`)
 
-After `simulith seed` or Console **Seed demo data**, Postgres instance **`demo-db`** is created with sidecar endpoint `127.0.0.1:<port>`, database `demoapp`, user `demoapp`, password `local-dev-password`.  / . **Docker required** on the Simulith runtime host. Fixture format: [seed.md](seed.md).
+After `simulith seed` or Console **Seed demo data**, Postgres instance **`demo-db`** is created with sidecar endpoint `127.0.0.1:<port>`, database `demoapp`, user `demoapp`, password `local-dev-password`. **Docker required** on the Simulith runtime host. Fixture format: [seed.md](seed.md).
 
 ```bash
 psql "postgresql://demoapp:local-dev-password@127.0.0.1:<port>/demoapp"
@@ -122,5 +122,5 @@ Scenarios: `db-instance-lifecycle`, `db-proxy-tcp-connect`. **Docker must be ava
 - RDS Proxy: no connection pooling semantics; TLS not terminated locally
 - Subnet groups store subnet IDs without validating against EC2 DescribeSubnets
 - Parameter group **user** parameters are persisted for Terraform (`ModifyDBParameterGroup` / `DescribeDBParameters`) but **not** applied to the Postgres sidecar
-- Instance backup/maintenance/deletion-protection fields are persisted but **not** executed (no snapshots, PI, or CloudWatch log shipping)
-- Proxy idle/debug and target-group pool percents are persisted but **not** enforced (no real pooling or TLS termination)
+- Instance backup/maintenance/deletion-protection fields are persisted (`ModifyDBInstance` / Create / Describe) but **not** executed (no snapshots, PI, or CloudWatch log shipping)
+- Proxy idle/debug and target-group pool percents are persisted (`ModifyDBProxy` / `ModifyDBProxyTargetGroup`) but **not** enforced (no real pooling or TLS termination)

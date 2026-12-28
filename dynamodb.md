@@ -68,14 +68,16 @@ Not supported yet: nested document paths in ProjectionExpression, full expressio
 - Empty account → `"TableNames":[]`
 
 ## UpdateItem / DeleteItem
-- **UpdateExpression**: `SET`, `REMOVE`, **`ADD`**, **`DELETE`**; `#names` and `:values` supported
+- **UpdateExpression**: `SET`, `REMOVE`, **`ADD`**, **`DELETE`**; `#names` and `:values` supported; `SET` supports top-level attribute paths only (`#name` or a plain identifier), `if_not_exists(path, operand)` with a single number `+` or `-` pair (not chained), evaluated against the item as it was before the update expression runs
 - **ConditionExpression** (UpdateItem, DeleteItem, PutItem): `attribute_exists`, `attribute_not_exists`, scalar comparisons, `AND`
 - **UpdateItem upsert**: creates item when key missing (unless condition prevents)
 - **DeleteItem**: idempotent when item absent (no condition)
 - **ReturnValues**: `NONE` (default), `ALL_NEW`, `ALL_OLD` on UpdateItem/DeleteItem
 - Condition failure → `ConditionalCheckFailedException`
 
-Not supported yet: `if_not_exists`, legacy `AttributeUpdates`/`Expected`, ReturnValues `UPDATED_*`.
+Not supported yet: legacy `AttributeUpdates`/`Expected`, ReturnValues `UPDATED_*`, nested document paths in update expressions, `list_append`, chained `+`/`-` arithmetic (more than two operands).
+
+**TransactWriteItems** invalid update expressions return `ValidationException` (same as AWS), not `TransactionCanceledException`.
 
 ## BatchWriteItem
 - **RequestItems** — map of table name or ARN → up to **25** total `PutRequest` / `DeleteRequest` entries across all tables
@@ -132,13 +134,13 @@ Target prefix `DynamoDBStreams_20120810` on the same HTTP endpoint (SigV4 signin
 
 Successful `PutItem`, `UpdateItem`, `DeleteItem`, `BatchWriteItem`, and `TransactWriteItems` append one record (`INSERT`, `MODIFY`, or `REMOVE`). Failed conditions and deletes of missing items do not. Each stream has one open shard. Disabling the stream closes that shard and clears `LatestStreamArn`; the stream stays readable until `DeleteTable` or reset. Re-enabling allocates a new ARN.
 
-Not in this slice: shard splits and a 24-hour trim job. **Lambda event source mappings** for streams: **** / ``. Console **Streams** tab: **** / ****; **enable/disable stream** in UI — **** / ****.
+Not in this slice: shard splits and a 24-hour trim job. **Lambda event source mappings** for streams. Console **Streams** tab; **enable/disable stream** in UI.
 
 ## Continuous backups / PITR (Terraform metadata)
 
 - **DescribeContinuousBackups** — `ContinuousBackupsStatus` always **ENABLED**; `PointInTimeRecoveryStatus` **ENABLED** or **DISABLED** from stored flag
 - **UpdateContinuousBackups** — sets `PointInTimeRecoveryEnabled`; when enabled, returns stub `EarliestRestorableDateTime` / `LatestRestorableDateTime` (35-day window)
-- **No real backups** — `RestoreTableToPointInTime` and export APIs are not implemented
+- **No real backups** — `RestoreTableToPointInTime` and export APIs are not implemented (+)
 - Enables **`aws_dynamodb_table.point_in_time_recovery`** green path on Simulith — see [`examples/terraform/dynamodb/user-table/`](examples/terraform/dynamodb/user-table/)
 
 ## Persistence
@@ -189,7 +191,7 @@ Key attributes must use scalar types (`S`, `N`, or `B`) matching the table `Attr
 
 ## Console
 
-Panel **DynamoDB** (`/dynamodb`) — table search, **Overview**, **Explore items**, **Indexes**, and **Streams**; **Enable/disable stream**; Scan/Query (**Scan on GSI**), GSI query, scalar FilterExpression, **Create/delete index**; CreateTable, DeleteTable, Put/Update/Delete. See [console.md](console.md).
+Panel **DynamoDB** (`/dynamodb`) — table search, **Overview**, **Explore items**, **Indexes**, and **Streams**; **Enable/disable stream**; Scan/Query (**Scan on GSI**), GSI query, scalar FilterExpression, **Create/delete index**; CreateTable, DeleteTable, Put/Update/Delete (Simple + **JSON document** tab). See [console.md](console.md).
 
 ## Local behavior deviations
 
@@ -206,7 +208,7 @@ Panel **DynamoDB** (`/dynamodb`) — table search, **Overview**, **Explore items
 | AttributesToGet (legacy) | **Not supported** — `ValidationException` |
 | IndexName on Query | **Supported** — GSI/LSI from CreateTable metadata; unknown index → `ValidationException` |
 | GSI `IndexStatus` on DescribeTable | **ACTIVE** immediately (Terraform `aws_dynamodb_table` wait) |
-| GSI on `PAY_PER_REQUEST` + Terraform AWS provider **v5.x** | DescribeTable includes `IndexArn` and a **zero** `ProvisionedThroughput` stub on each GSI (real AWS omits throughput). Workaround for [provider#41110](https://github.com/hashicorp/terraform-provider-aws/issues/41110); provider **≥ 6.27.0** fixes flatten — **** / **** |
+| GSI on `PAY_PER_REQUEST` + Terraform AWS provider **v5.x** | DescribeTable includes `IndexArn` and a **zero** `ProvisionedThroughput` stub on each GSI (real AWS omits throughput). Workaround for [provider#41110](https://github.com/hashicorp/terraform-provider-aws/issues/41110); provider **≥ 6.27.0** fixes flatten |
 | Index projection (KEYS_ONLY / INCLUDE) | Ignored — full item returned (ALL) |
 | Parallel Scan segment assignment | **Supported** — FNV hash of canonical key `% TotalSegments` (may differ from AWS physical partitions) |
 | ReturnValues / ConsumedCapacity | Not returned |

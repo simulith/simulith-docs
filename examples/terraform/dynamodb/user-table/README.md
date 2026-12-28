@@ -234,9 +234,9 @@ Query via GSI:
 ```bash
 aws dynamodb query \
   --table-name "$TABLE_NAME" \
-  --index-name programId-cognito_sub-index \
-  --key-condition-expression "programId = :p" \
-  --expression-attribute-values '{":p":{"S":"PCM"}}' \
+  --index-name groupId-cognito_sub-index \
+  --key-condition-expression "groupId = :p" \
+  --expression-attribute-values '{":p":{"S":"DEMO"}}' \
   --endpoint-url "$AWS_ENDPOINT" \
   --region "$AWS_DEFAULT_REGION"
 ```

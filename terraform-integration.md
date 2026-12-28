@@ -27,8 +27,6 @@ This guide is the **canonical IaC reference**. Examples live under [`examples/te
 
 For imperative examples see [AWS CLI examples](aws-cli-examples.md) and [SDK examples](sdk-examples.md). **Honest integration examples** (AWS-derived Terraform + CLI): [below](#honest-integration-examples).
 
-Parity gaps and expansion backlog:
-
 **What works vs what does not:** each service guide (for example [dynamodb.md](dynamodb.md)) plus the [compatibility matrix](compatibility-matrix.md).
 
 ---
@@ -154,7 +152,7 @@ terraform init -backend-config=backend.simulith.hcl -reconfigure
 terraform plan -var-file=dev.tfvars -parallelism=1
 ```
 
-Maintainer evidence (unmodified demoapp `parameters/` root): `profile-only-terraform-recipe.md`. Legacy per-module `simulith_override.tf` overlays are optional.
+Legacy per-module `simulith_override.tf` overlays are optional.
 
 ### S3 remote state backend (`backend.simulith.hcl`)
 
@@ -175,7 +173,7 @@ It points the S3 backend at Simulith (`127.0.0.1.sslip.io:4566`), enables path-s
 terraform init -backend-config=backend.simulith.hcl -reconfigure
 ```
 
-**External checkout** (demoapp, other multi-root IaC — **recommended**):
+**External checkout** (your own multi-root IaC — **recommended**):
 
 1. Copy `backend.simulith.hcl` once into your infrastructure tree, e.g. `infrastructure/backend.simulith.hcl`.
 2. Bootstrap state bucket locally (`terraformState/` with **local** backend) if your project uses that pattern.
@@ -193,7 +191,7 @@ terraform plan -var-file=dev.tfvars -parallelism=1
 
 **Not needed for:** modules without `backend "s3"`, or the first `terraformState/` bootstrap apply (local backend until the Simulith bucket exists).
 
-See also [Multi-root apply (S3 backend + remote state)](#multi-root-apply-s3-backend--remote-state) and the demoapp checklist `demoapp-prod-terraform-checklist.md`.
+See also [Multi-root apply (S3 backend + remote state)](#multi-root-apply-s3-backend--remote-state).
 
 ---
 
@@ -372,7 +370,7 @@ Use **`-parallelism=1`** for the SSM example (apply and destroy), the **API Gate
 
 ## Honest integration examples
 
-**:** examples derived from AWS documentation, trimmed to Simulith's **documented subset**. Each README cites the AWS source and lists limits.
+Examples derived from AWS documentation, trimmed to Simulith's **documented subset**. Each README cites the AWS source and lists limits.
 
 | Pattern | Terraform | AWS CLI | Notes |
 | --- | --- | --- | --- |
@@ -391,29 +389,29 @@ Use **`-parallelism=1`** for the SSM example (apply and destroy), the **API Gate
 
 ```bash
 # Simulith must be on :4566, or use --managed
-maintainer workflow (private monorepo) --managed
-maintainer workflow (private monorepo) --module lambda
-maintainer workflow (private monorepo) --module secretsmanager-lambda
-maintainer workflow (private monorepo) --module dynamodb-sqs
-maintainer workflow (private monorepo) --module s3
-maintainer workflow (private monorepo) --module s3-lambda
-maintainer workflow (private monorepo) --module ssm-path
-maintainer workflow (private monorepo) --module iam-lambda-roles-min
-maintainer workflow (private monorepo) --module kms-cmk-min
-maintainer workflow (private monorepo) --module route53-zone-min
-maintainer workflow (private monorepo) --module acm-cert-min
-maintainer workflow (private monorepo) --module cloudfront-cdn-min
-maintainer workflow (private monorepo) --module s3-terraform-state-min
-maintainer workflow (private monorepo) --module s3-multi-root-min
-maintainer workflow (private monorepo) --module rds-vpc-rds-proxy-min
-maintainer workflow (private monorepo) --module lambda-transaction-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --managed
+node runtime/scripts/run-terraform-examples-smoke.mjs --module lambda
+node runtime/scripts/run-terraform-examples-smoke.mjs --module secretsmanager-lambda
+node runtime/scripts/run-terraform-examples-smoke.mjs --module dynamodb-sqs
+node runtime/scripts/run-terraform-examples-smoke.mjs --module s3
+node runtime/scripts/run-terraform-examples-smoke.mjs --module s3-lambda
+node runtime/scripts/run-terraform-examples-smoke.mjs --module ssm-path
+node runtime/scripts/run-terraform-examples-smoke.mjs --module iam-lambda-roles-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module kms-cmk-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module route53-zone-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module acm-cert-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module cloudfront-cdn-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module s3-terraform-state-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module s3-multi-root-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module rds-vpc-rds-proxy-min
+node runtime/scripts/run-terraform-examples-smoke.mjs --module lambda-transaction-min
 ```
 
 `s3-terraform-state-min` apply waits ~55s on `aws_s3_bucket_lifecycle_configuration` (provider v5 polls 10 matching GETs). That is expected, not a hang. `s3-multi-root-min` includes that bootstrap plus two downstream roots.
 
 ### Multi-root apply (S3 backend + remote state)
 
-** +  + :** [`s3/multi-root-min/`](examples/terraform/s3/multi-root-min/) applies a **network** root whose state lives in the bootstrap bucket, then a **dependent** root that reads `vpc_id` via `data.terraform_remote_state` with **no in-file endpoints** (env only).
+[`s3/multi-root-min/`](examples/terraform/s3/multi-root-min/) applies a **network** root whose state lives in the bootstrap bucket, then a **dependent** root that reads `vpc_id` via `data.terraform_remote_state` with **no in-file endpoints** (env only).
 
 Allowed delta vs AWS (endpoint / creds only):
 
@@ -423,11 +421,11 @@ Allowed delta vs AWS (endpoint / creds only):
 | AWS provider | `use_simulith_endpoint` in first-party examples, or a gitignored `*_override.tf` on unmodified roots |
 | `data.terraform_remote_state` | Env: `AWS_ENDPOINT_URL` / `AWS_ENDPOINT_URL_S3` / `AWS_ENDPOINT_URL_DYNAMODB` (+ creds). **No `endpoints`, skip_*, or `use_path_style` in `.tf`.** STS `GetCallerIdentity` is stubbed (account `000000000000`). Use a **hostname** that wildcard-resolves to loopback (`localhost` on macOS/Linux; `127.0.0.1.sslip.io` on Windows). A raw IP makes Terraform request `http://<bucket>.<ip>/`, which does not resolve. **`-backend-config` does not apply** to this data source. |
 
-Do not copy a customer Terraform tree into this repo. Remaining AWS gaps from that discovery: packet NAT/IGW/NACL data plane (product out of scope). Interface endpoints, NAT Gateway, and Network ACL **metadata** shipped. KMS `enable_key_rotation` shipped. RDS `ModifyDBParameterGroup` shipped. RDS `ModifyDBInstance` backup/maintenance metadata shipped. RDS `ModifyDBProxy` idle/pool metadata shipped. IAM inline role policies (`PutRolePolicy` / `aws_iam_role_policy`) shipped. Cognito pool MFA config (`SetUserPoolMfaConfig`) shipped. CloudFront managed cache policies (`ListCachePolicies` / `GetCachePolicy`) shipped. CloudFront distribution tags / IPv6 / SPA errors shipped. Cognito user pool tags (`TagResource` / `ListTagsForResource`) shipped. Cognito app client settings (`UpdateUserPoolClient`) shipped. Cognito custom schema (`AddCustomAttributes` / `SchemaAttributes`) shipped. Cognito `ListUsers` shipped. Cognito Lambda triggers + domain Terraform depth shipped. Cognito PreSignUp Lambda trigger shipped. Parameters root Terraform green path shipped. SES root Terraform green path shipped. Secrets root Terraform green path shipped. Subnets root Terraform green path shipped. Postgresdb root Terraform green path shipped. Proxydb root Terraform green path shipped. Vpc root Terraform green path shipped. Production multi-root Terraform green path shipped. Multi-root chain through **08-parameters** shipped. RDS Proxy endpoint in remote state — `CreateDBProxy` pre-allocates local endpoint for unmodified `parameters/` remote state.
+Do not copy a customer Terraform tree into this repo. Remaining AWS gaps from that discovery: packet NAT/IGW/NACL data plane (product out of scope). Interface endpoints, NAT Gateway, and Network ACL **metadata** shipped. KMS `enable_key_rotation` shipped. RDS `ModifyDBParameterGroup` shipped. RDS `ModifyDBInstance` backup/maintenance metadata shipped. RDS `ModifyDBProxy` idle/pool metadata shipped. IAM inline role policies (`PutRolePolicy` / `aws_iam_role_policy`) shipped. Cognito pool MFA config (`SetUserPoolMfaConfig`) shipped. CloudFront managed cache policies (`ListCachePolicies` / `GetCachePolicy`) shipped (v0.127.0). CloudFront distribution tags / IPv6 / SPA errors shipped (v0.128.0). Cognito user pool tags (`TagResource` / `ListTagsForResource`) shipped (v0.129.0). Cognito app client settings (`UpdateUserPoolClient`) shipped (v0.130.0). Cognito custom schema (`AddCustomAttributes` / `SchemaAttributes`) shipped (v0.131.0). Cognito `ListUsers` shipped (v0.132.0). Cognito Lambda triggers + domain Terraform depth shipped. Cognito PreSignUp Lambda trigger shipped. Parameters root Terraform green path shipped. SES root Terraform green path shipped. Secrets root Terraform green path shipped. Subnets root Terraform green path shipped. Postgresdb root Terraform green path shipped. Proxydb root Terraform green path shipped. Vpc root Terraform green path shipped. Production multi-root Terraform green path shipped. Multi-root chain through **08-parameters** shipped. RDS Proxy endpoint in remote state — `CreateDBProxy` pre-allocates local endpoint for unmodified `parameters/` remote state.
 
-Backlog: .
+**Layer 2 — generic eleven-step chain:** [`multi-root-green-path/`](examples/terraform/multi-root-green-path/) — T2 full-chain PASS (v0.153.0+). Helper: `run-t2-full-chain.ps1`.
 
-**Layer 2 — generic eleven-step chain:** [`multi-root-green-path/`](examples/terraform/multi-root-green-path/) — T2 full-chain PASS. Helper: `run-t2-full-chain.ps1`.
+Unmodified customer Terraform is validated **externally** (local checkout, endpoint/creds only). Do not copy customer trees or Serverless deploy scripts into this repo.
 
 ### When to use `simulith reset`
 
@@ -469,7 +467,7 @@ terraform destroy -parallelism=1
 
 **DescribeParameters** (Name Equals/BeginsWith) and **GetParameter** return **`Tier: Standard`** and **`DataType: text`** for String parameters — required for `hashicorp/aws` ~> 5.x provider refresh.
 
-Prod-only attributes (FIFO SQS, batch SSM edge cases) — see future-work. The **user-table** module is green on Simulith with full prod shape — full command walkthrough (Go, Docker, Terraform, **`batch-write-item` seed**): [`dynamodb/user-table/`](examples/terraform/dynamodb/user-table/README.md).
+Prod-only attributes (FIFO SQS, batch SSM edge cases). The **user-table** module is green on Simulith with full prod shape — full command walkthrough (Go, Docker, Terraform, **`batch-write-item` seed**): [`dynamodb/user-table/`](examples/terraform/dynamodb/user-table/README.md).
 
 ---
 

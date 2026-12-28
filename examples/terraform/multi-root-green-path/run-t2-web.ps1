@@ -1,6 +1,6 @@
-# T2 manual verify - SML-299 standalone 10-web apply + destroy
+# T2 manual verify - standalone 10-web apply + destroy
 $ErrorActionPreference = "Stop"
-$Log = Join-Path $PSScriptRoot "t2-sml299.log"
+$Log = Join-Path $PSScriptRoot "t2-web.log"
 $TfBase = Resolve-Path (Join-Path $PSScriptRoot "..")
 
 $env:AWS_ENDPOINT_URL = "http://127.0.0.1.sslip.io:4566"
@@ -46,10 +46,10 @@ function Invoke-TfStep {
 }
 
 "" | Set-Content $Log
-Write-Log "T2 SML-299 start (standalone 10-web)"
+Write-Log "T2 start (standalone 10-web)"
 
 Invoke-TfStep -Dir (Join-Path $TfBase "s3/terraform-state-min") -Action apply -UseBackend:$false
 Invoke-TfStep -Dir (Join-Path $PSScriptRoot "10-web") -Action apply -UseBackend:$true
 Invoke-TfStep -Dir (Join-Path $PSScriptRoot "10-web") -Action destroy -UseBackend:$true
 
-Write-Log "T2 SML-299 PASS"
+Write-Log "T2 PASS"

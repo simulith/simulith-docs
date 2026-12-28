@@ -20,4 +20,4 @@ terraform destroy -parallelism=1
 
 **Endpoint:** set `simulith_endpoint` to your runtime URL (`http://127.0.0.1:4566` native, `http://127.0.0.1:9080/runtime` all-in-one).
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module route53-zone-min --managed`

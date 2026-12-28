@@ -11,7 +11,7 @@ Local **CloudFormation control plane** via the AWS Query API — stack lifecycle
 
 **Console:** read-only stack browser at `/cloudformation` in [Simulith Console](console.md) — list stacks, resources, events, and template. Create/update/delete remain CLI, SDK, or Serverless.
 
-** / ** — control plane (stack metadata). ** / ** — template parse + Serverless resource types. ** / ** — [`hello-serverless` example](examples/serverless/hello-serverless/) green path + deploy hardening. ** / ** — [`serverless-simulith` plugin](examples/serverless/serverless-simulith/) routes Serverless deploy SDK calls to `:4566`. ** / ** — `AWS::S3::Bucket` for Serverless deployment buckets. ** / ** — `AWS::S3::BucketPolicy` for `ServerlessDeploymentBucketPolicy`. ** / ** — `AWS::Lambda::LayerVersion` reads `Content` (not `Code`) for Serverless layer deploys. ** / ** — `UpdateStack` preserves S3 deployment buckets (and objects) when the logical bucket ID remains in the template. ** / ** — `GetTemplate` + `AWS::Logs::LogGroup` (no-op) for auth-api Serverless deploy depth. ** / ** — plugin transparent deploy defaults + SSM `${ssm:...}` resolution with `AWS_PROFILE=simulith`. ** / ** — `AWS::Lambda::Version` for Serverless `versionFunctions: true`. ** / ** — auth-api T2 parity (layer ARN lookup, Events Rule without Name, GatewayResponse, plugin skip timing). ** / ** — `AWS::ApiGateway::Authorizer` + method `AuthorizerId` for Serverless Lambda authorizers. ** / ** — `ValidateTemplate` for Serverless pre-deploy validation (no plugin skip).
+Control plane (stack metadata). Template parse + Serverless resource types. [`hello-serverless` example](examples/serverless/hello-serverless/) green path + deploy hardening. [`serverless-simulith` plugin](examples/serverless/serverless-simulith/) routes Serverless deploy SDK calls to `:4566`. `AWS::S3::Bucket` for Serverless deployment buckets. `AWS::S3::BucketPolicy` for `ServerlessDeploymentBucketPolicy`. `AWS::Lambda::LayerVersion` reads `Content` (not `Code`) for Serverless layer deploys. `UpdateStack` preserves S3 deployment buckets (and objects) when the logical bucket ID remains in the template. `GetTemplate` + `AWS::Logs::LogGroup` (no-op) for auth-api Serverless deploy depth. Plugin transparent deploy defaults + SSM `${ssm:...}` resolution with `AWS_PROFILE=simulith`. `AWS::Lambda::Version` for Serverless `versionFunctions: true`. Auth-api T2 parity (layer ARN lookup, Events Rule without Name, GatewayResponse, plugin skip timing). `AWS::ApiGateway::Authorizer` + method `AuthorizerId` for Serverless Lambda authorizers. `ValidateTemplate` for Serverless pre-deploy validation (no plugin skip).
 
 ## What you can do
 
@@ -51,7 +51,7 @@ These AWS operations (and most resource types) are **not available** locally. Us
 | `AWS::Lambda::Permission` | Lambda permissions |
 | `AWS::Lambda::LayerVersion` | Lambda layers (`Content.ZipFile` or `Content.S3Bucket`+`S3Key` — not `Code`) |
 | `AWS::Lambda::Version` | Published function snapshot (`FunctionName` ref or ARN; physical ID = version ARN) |
-| `AWS::Lambda::Url` | Function URL config (`TargetFunctionArn`; `AuthType` `NONE` or `AWS_IAM`; physical ID = URL id)
+| `AWS::Lambda::Url` | Function URL config (`TargetFunctionArn`; `AuthType` `NONE` or `AWS_IAM`; physical ID = URL id) |
 | `AWS::ApiGateway::RestApi` | API Gateway |
 | `AWS::ApiGateway::Resource` | API Gateway |
 | `AWS::ApiGateway::Method` | API Gateway (+ `AWS_PROXY` integration; `AuthorizerId` when set) |
@@ -62,11 +62,11 @@ These AWS operations (and most resource types) are **not available** locally. Us
 | `AWS::Events::Rule` | EventBridge (schedule/event pattern + targets subset; `Name` optional — defaults to logical ID) |
 | `AWS::S3::Bucket` | S3 store (`BucketName`, `PublicAccessBlockConfiguration`, `Tags` subset) |
 | `AWS::S3::BucketPolicy` | S3 store (`Bucket` ref, `PolicyDocument` JSON — Serverless deployment bucket policy) |
-| `AWS::Logs::LogGroup` | CloudWatch Logs store |
+| `AWS::Logs::LogGroup` | CloudWatch Logs store (`LogGroupName`, `RetentionInDays`) |
 | `AWS::DynamoDB::Table` | DynamoDB store (`TableName`, `AttributeDefinitions`, `KeySchema`, `BillingMode`, GSI/LSI subset — same CreateTable bar as API) |
-| `AWS::EC2::Instance` | EC2 instance metadata (`ImageId`, `InstanceType`, optional `SubnetId`, SGs, `Tags`, `KeyName`)
-| `AWS::EC2::LaunchTemplate` | EC2 launch template metadata (`LaunchTemplateName`, `LaunchTemplateData` ImageId/InstanceType/SecurityGroupIds/KeyName/UserData)
-| `AWS::AutoScaling::AutoScalingGroup` | Auto Scaling group + optional scale-out via sidecar when `DesiredCapacity` > 0
+| `AWS::EC2::Instance` | EC2 instance metadata (`ImageId`, `InstanceType`, optional `SubnetId`, SGs, `Tags`, `KeyName`) |
+| `AWS::EC2::LaunchTemplate` | EC2 launch template metadata (`LaunchTemplateName`, `LaunchTemplateData` ImageId/InstanceType/SecurityGroupIds/KeyName/UserData) |
+| `AWS::AutoScaling::AutoScalingGroup` | Auto Scaling group + optional scale-out via sidecar when `DesiredCapacity` > 0 |
 | `AWS::CloudFormation::Stack` | Nested stack — provisions child stack + supported types in child template |
 
 **Intrinsics (subset):** `Ref`, `Fn::GetAtt`, `Fn::Sub`, `Fn::Join`, `Fn::If`, `Fn::Equals`, `Fn::Not`, `Fn::And`, `Fn::Or`, `Condition`. `AWS::NoValue` drops the property. Template `DependsOn` and resource `Condition` are honored. Omitted parameters use the template default when one is set.
@@ -114,7 +114,7 @@ aws cloudformation create-stack `
 
 ## Serverless Framework
 
-Use the [`serverless-simulith`](https://www.npmjs.com/package/serverless-simulith) plugin so `serverless deploy` reaches Simulith. Plugin source: [`examples/serverless/serverless-simulith/`](examples/serverless/serverless-simulith/).
+Use the [`serverless-simulith`](https://www.npmjs.com/package/serverless-simulith) plugin (depth; npm publish) so `serverless deploy` reaches Simulith. Plugin source: [`examples/serverless/serverless-simulith/`](examples/serverless/serverless-simulith/).
 
 **Canonical guide:** [serverless-integration.md](serverless-integration.md)
 
@@ -171,4 +171,3 @@ Scenarios: `stack-lifecycle`, `validate-template`, `nested-stack`, `ec2-launch-t
 ## Related
 
 - Serverless examples: [`examples/serverless/`](examples/serverless/)
-- Serverless / CloudFormation roadmap:  (maintainers)

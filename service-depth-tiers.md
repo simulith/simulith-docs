@@ -2,7 +2,7 @@
 
 Simulith ships **twenty-four** service areas on port **4566**. They do not all behave like AWS at the **same depth**. This page is the map for **“works like AWS”** without claiming hypervisor or global edge parity.
 
-> **Operations detail:** [compatibility-matrix.md](compatibility-matrix.md) · **Percentages:** aws-parity-overview.md · **Day-to-day workflows:** [using-simulith.md](using-simulith.md) · **demoapp reference stack:** hybrid local stack (internal mirror path in monorepo).
+> **Operations detail:** [compatibility-matrix.md](compatibility-matrix.md) · **Percentages:** aws-parity-overview.md · **Day-to-day workflows:** [using-simulith.md](using-simulith.md)
 
 ---
 
@@ -11,17 +11,17 @@ Simulith ships **twenty-four** service areas on port **4566**. They do not all b
 | Tier | Meaning | “Like AWS” for… |
 | --- | --- | --- |
 | **1 — Runnable** | Requests change **real local state** your app can use (SQLite, subprocess Lambda, Docker sidecar, disk-backed S3, local crypto, SES outbox, …). | App code, workers, integration tests, most Console flows. |
-| **2 — Contract / IaC** | API + persisted **metadata** so **Terraform / CLI / Serverless** apply and destroy without overlays; **no** matching data plane (no packets, no VM, no public DNS). | Unmodified modules, remote state, CI green paths — **demoapp Path C**. |
-| **3 — Engine-faithful (target)** | Sidecar or host process where AWS would run compute, storage, or networking. | Bastion/EC2 apps, real block storage, resolver at edge — phased per service. |
+| **2 — Contract / IaC** | API + persisted **metadata** so **Terraform / CLI / Serverless** apply and destroy without overlays; **no** matching data plane (no packets, no VM, no public DNS). | Unmodified modules, remote state, CI green paths. |
+| **3 — Engine-faithful (target)** | Sidecar or host process where AWS would run compute, storage, or networking (Postgres today; **EC2 SSH Docker sidecar** + Session Manager bridge). | Bastion/EC2 apps, real block storage, resolver at edge — phased per service. |
 
-**North star** (`product-vision.md`): same CLI, SDK, and **unmodified IaC** locally and in AWS. Tier **2** is enough for most serverless + RDS stacks. Tier **3** is phased per service, not a big-bang clone of AWS.
+**North star** : same CLI, SDK, and **unmodified IaC** locally and in AWS. Tier **2** is enough for most serverless + RDS stacks. Tier **3** is phased per service, not a big-bang clone of AWS.
 
 ```text
-Customer goal                    Typical tier needed today
+Goal                             Typical tier needed today
 ─────────────────────────────────────────────────────────
-demoapp infra TF (Path C)      Tier 2 (+ RDS Tier 3 sidecar)
-demoapp app + Serverless       Tier 1 app APIs + Tier 2 VPC metadata
-EC2 bastion / SSH / SSM session    Tier 3
+Multi-root infra Terraform       Tier 2 (+ RDS Tier 3 sidecar)
+Serverless app on that infra     Tier 1 app APIs + Tier 2 VPC metadata
+EC2 bastion / SSH / SSM session    Tier 3 (Docker sidecar + plugin; CLI example)
 ```
 
 ---
@@ -35,7 +35,7 @@ EC2 bastion / SSH / SSM session    Tier 3
 | **SSM** | 1 (+ EC2 sessions **3**) | `simulith verify ssm` · `simulith verify ec2` (`ec2-ssm-*`) · Console **SSM** | Parameter Store on SQLite; **Session Manager** — specialized guide [ssm.md](ssm.md#session-manager-ec2-bridge) (SSH sidecar on [ec2.md](ec2.md)) |
 | **S3** | 1 | `simulith verify s3` · Console **S3** | Objects on local disk under runtime state. |
 | **Lambda** | 1 | `simulith verify lambda` · Console invoke | Subprocess/runtime; **VpcConfig** reaches RDS Proxy when wired (). |
-| **API Gateway** | 1 | `simulith verify apigateway` · Console | Includes authorizer subset (demoapp). |
+| **API Gateway** | 1 | `simulith verify apigateway` · Console | Includes authorizer subset. |
 | **Secrets Manager** | 1 | `simulith verify secretsmanager` | |
 | **Cognito** | 1 (subset) | `simulith verify cognito` | No full hosted UI / some MFA paths — see [cognito.md](cognito.md). |
 | **SES** | 1 | `simulith verify ses` · Console outbox | Local email capture, not SMTP to the internet. |
@@ -56,9 +56,9 @@ EC2 bastion / SSH / SSM session    Tier 3
 
 ---
 
-## demoapp — “all services we need”
+## Example — serverless app with RDS
 
-The demoapp prod chain on Simulith is **documented and validated**. It uses **Tier 1** app services and **Tier 2** network/edge metadata plus **Tier 3 RDS**.
+A typical serverless application with RDS behind RDS Proxy runs on Simulith with **Tier 1** app services, **Tier 2** network/edge metadata, and **Tier 3 RDS**.
 
 | Need | Simulith tier | Status |
 | --- | --- | --- |
@@ -67,9 +67,7 @@ The demoapp prod chain on Simulith is **documented and validated**. It uses **Ti
 | VPC / VpcConfig | 2 + reachability | ✅  |
 | IAM / KMS for secrets & proxy | 1–2 | ✅  |
 | Route 53 / ACM / CloudFront | 2 | ✅  |
-| **EC2** | — | **Not in demoapp prod chain** — metadata EC2 is enough for modules that only reference instances indirectly |
-
-Full matrix: hybrid local stack — Service matrix.
+| **EC2** | — | **Not required** — metadata EC2 is enough for modules that only reference instances indirectly |
 
 ---
 
@@ -90,13 +88,10 @@ Prioritized when **customer apply** or **app runtime** blocks — not cosmetic p
 
 | Priority | Item | Delivers |
 | --- | --- | --- |
-| P0 | Stay on **unmodified IaC** bar |  ✅ ·  |
-| P1 | **Serverless / CFN** depth |  · `cloudformation/` |
-| P1 | **EC2 SSH + Session Manager** (shipped) | **FW-EC2-020** · –623 · verify + [`aws-cli/ec2-ssm`](examples/aws-cli/ec2-ssm/) |
+| P0 | Stay on **unmodified IaC** bar |  ✅ |
+| P1 | **EC2 SSH + Session Manager** (shipped) | 623 · verify + [`aws-cli/ec2-ssm`](examples/aws-cli/ec2-ssm/) |
 | P3 | VPC packet plane (NAT, NACL) | Out of scope unless blocked — [vpc.md](vpc.md) |
-
-Study (internal): `simulith-data-plane-depth-roadmap`.
 
 ---
 
-Last updated: 2026-12-07..
+Last updated: 2026-12-07 (EC2/SSM depth).

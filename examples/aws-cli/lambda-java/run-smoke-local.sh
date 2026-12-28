@@ -26,4 +26,4 @@ aws lambda delete-function \
   --endpoint-url "$AWS_ENDPOINT" \
   --region "$AWS_DEFAULT_REGION"
 
-echo "SML-166 CLI smoke PASS"
+echo "Lambda Java CLI smoke PASS"

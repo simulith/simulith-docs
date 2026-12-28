@@ -99,7 +99,7 @@ variable "algorithm" {
 
 variable "api_key" {
   type    = string
-  default = "LOYALTY"
+  default = "DEMO"
 }
 
 variable "domain" {

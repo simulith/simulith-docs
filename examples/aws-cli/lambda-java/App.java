@@ -1,7 +1,7 @@
 import java.util.HashMap;
 import java.util.Map;
 
-/** Minimal Java Lambda handler for Simulith CLI demo (SML-166+). */
+/** Minimal Java Lambda handler for Simulith CLI demo. */
 public class App {
   public Map<String, Object> handleRequest(Map<String, Object> event) {
     Map<String, Object> out = new HashMap<>();

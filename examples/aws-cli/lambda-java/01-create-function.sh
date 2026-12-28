@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CreateFunction — Java handler (java17, App::handleRequest) — SML-165+ invoke.
+# CreateFunction — Java handler (java17, App::handleRequest) — invoke.
 set -euo pipefail
 
 : "${AWS_ENDPOINT:?Set AWS_ENDPOINT (e.g. http://127.0.0.1:4566)}"

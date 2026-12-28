@@ -21,7 +21,7 @@ Compatible with AWS CLI (`aws secretsmanager`) and AWS SDKs when using `--endpoi
 | PutSecretValue | `SecretsManager.PutSecretValue` | ✓ |
 | GetResourcePolicy | `SecretsManager.GetResourcePolicy` | ✓ stub |
 | GetSecretValue | `SecretsManager.GetSecretValue` | ✓ |
-| ListSecrets | `SecretsManager.ListSecrets` | ✓ |
+| ListSecrets | `SecretsManager.ListSecrets` | ✓ (entries include `Tags`) |
 | DeleteSecret | `SecretsManager.DeleteSecret` | ✓ (immediate local delete) |
 | TagResource | `SecretsManager.TagResource` | ✓ |
 | UntagResource | `SecretsManager.UntagResource` | ✓ |
@@ -86,7 +86,7 @@ Green path module: [`examples/terraform/secretsmanager/`](examples/terraform/sec
 
 ## Console
 
-Console panel: **shipped**  /  — [`console/README.md`](console.md), route `/secretsmanager`.
+Console panel: **shipped** — [`console/README.md`](console.md), route `/secretsmanager`.
 
 ## Default seed (`demo-secret`)
 
@@ -100,5 +100,4 @@ aws secretsmanager get-secret-value \
 
 ## Related
 
-- Backlog:
 - SSM Parameter Store (different API): [`ssm.md`](ssm.md)

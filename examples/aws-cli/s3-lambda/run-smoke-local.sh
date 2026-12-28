@@ -39,4 +39,4 @@ mkdir -p "$MARKER_DIR"
 ./04-put-object.sh
 ./05-wait-marker.sh
 
-echo "SML-163 CLI smoke PASS"
+echo "S3 to Lambda CLI smoke PASS"

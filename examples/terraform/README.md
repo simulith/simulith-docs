@@ -54,7 +54,7 @@ Use **`terraform destroy`** for teardown in all modules below — Simulith imple
 | [`ssm/parameters/`](ssm/parameters/) | Green | Green | 27× `/SIMULITH/DEV/*` locally; `dev.tfvars` / `dev.aws.tfvars`; `-parallelism=1` — [README](ssm/parameters/README.md) |
 | [`s3/`](s3/) | Green | Green | 1 bucket + 2 objects; `s3_use_path_style = true`; [README](s3/README.md) |
 | [`s3/terraform-state-min/`](s3/terraform-state-min/) | Green | — | Remote-state bootstrap (versioned bucket + DDB lock); [README](s3/terraform-state-min/README.md) |
-| [`s3/multi-root-min/`](s3/multi-root-min/) | Green | Green* | Bootstrap + network root (`backend "s3"`) + dependent `terraform_remote_state`; downstream destroy green; bootstrap bucket destroy is **FW-S3-024** (same as terraform-state-min); [README](s3/multi-root-min/README.md) |
+| [`s3/multi-root-min/`](s3/multi-root-min/) | Green | Green* | Bootstrap + network root (`backend "s3"`) + dependent `terraform_remote_state`; downstream destroy green; bootstrap bucket destroy is (same as terraform-state-min); [README](s3/multi-root-min/README.md) |
 | [`lambda/`](lambda/) | Green | Green | 1 function + 1 queue + 1 ESM; **env vars** + in-place config update on re-apply |
 | [`apigateway/`](apigateway/) | Green | Green | 8 resources; `endpoints { apigateway, lambda }`; `-parallelism=1`; [README](apigateway/README.md) |
 | [`secretsmanager/`](secretsmanager/) | Green | Green | 2 resources; `endpoints { secretsmanager }`; `-parallelism=1`; [README](secretsmanager/README.md) |
@@ -76,9 +76,9 @@ Use **`terraform destroy`** for teardown in all modules below — Simulith imple
 | [`cloudwatch-alarms/`](cloudwatch-alarms/) | Green | Green | `aws_cloudwatch_metric_alarm`; `endpoints { cloudwatch }`; `-parallelism=1`; [README](cloudwatch-alarms/README.md) |
 | [`lambda-vpc-rds/transaction-min/`](lambda-vpc-rds/transaction-min/) | Green | Green | `vpc-rds-proxy-min` module + Lambda VpcConfig probe; **Docker required**; `-parallelism=1`; [README](lambda-vpc-rds/transaction-min/README.md) |
 
-### + examples (apply local — formal green path pending FW-*-003)
+### + examples (apply local — formal green path pending)
 
-Runnable modules with documented limits. **`terraform destroy`** coverage is tracked per **** — use module READMEs until those stories close.
+Runnable modules with documented limits. **`terraform destroy`** coverage is tracked per — use module READMEs until those stories close.
 
 | Module | Apply | Destroy | Notes |
 | --- | --- | --- | --- |

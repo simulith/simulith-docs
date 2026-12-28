@@ -49,9 +49,9 @@ aws ce get-cost-and-usage \
 
 - `GET /_simulith/v1/cost/months` — distinct `YYYY-MM` months with usage data.
 
-## demoapp billing shape (education)
+## Fixed inventory rows (education)
 
-Real demoapp AWS spend (Jun–Sep 2026, ~USD 65/mo) is dominated by **Amazon Registrar** (~33), **Amazon VPC** / **EC2 - Other** (~11), and **RDS** (~11). Simulith does **not** reproduce invoice dollars; fixed inventory rows approximate that **service mix** when the demoapp-shaped stack is seeded:
+Small production stacks are often dominated by fixed monthly items rather than request volume. Simulith does **not** reproduce invoice dollars; fixed inventory rows approximate that **service mix** when such a stack is deployed locally:
 
 | CE service (group) | Fixed usage (inventory) | Notes |
 | --- | --- | --- |
@@ -59,5 +59,3 @@ Real demoapp AWS spend (Jun–Sep 2026, ~USD 65/mo) is dominated by **Amazon R
 | Amazon Route 53 | `Fixed:HostedZone` | USD 0.50/mo per zone |
 | Amazon VPC | `Fixed:NATGatewayHrs` | 24× NAT count × ~USD 0.045/hr per UTC day |
 | EC2 - Other | `Fixed:EBSVolumeGiB`, `Fixed:InternetGateway` | EBS storage prorated daily; attached IGW counted (no hourly fee) |
-
-Reference snapshot (not a parity target): `runtime/fixtures/cost/demoapp-aws-baseline.json`.

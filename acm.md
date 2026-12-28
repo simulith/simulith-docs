@@ -54,8 +54,6 @@ provider "aws" {
 
 ## Backlog
 
-See .
-
 ## Seed
 
 Default fixture includes DNS-validated certificate for **`demo.simulith.local`** (SAN **`www.demo.simulith.local`**) with fixed ARN **`arn:aws:acm:us-east-1:000000000000:certificate/22222222-2222-4222-8222-222222222222`** — status **ISSUED** after seed. See [seed.md](seed.md).

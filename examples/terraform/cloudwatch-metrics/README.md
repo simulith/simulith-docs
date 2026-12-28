@@ -68,4 +68,4 @@ Expected plan: **1 to destroy**. Datapoints already stored remain until `simulit
 
 - [cloudwatch-metrics.md](../../../cloudwatch-metrics.md)
 - [terraform-integration.md — Green path IaC](../../../terraform-integration.md#green-path-iac)
-- Automated smoke: `maintainer workflow (private monorepo)`
+- Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module cloudwatch-metrics-min --managed`

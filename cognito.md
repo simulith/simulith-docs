@@ -100,9 +100,9 @@ Scenarios: `user-pool-client-lifecycle`, `admin-auth-jwks`, `public-auth-groups-
 
 ## Console
 
-Panel **Cognito** (`/cognito`) — list user pools, inspect app clients and groups, open JWKS URL. .
+Panel **Cognito** (`/cognito`) — list user pools, inspect app clients and groups, open JWKS URL.
 
-Default **Seed** includes User Pool **`demo-pool`** (`us-east-1_demopool1`), app client **`demo-client`**, and group **`admin`**. .
+Default **Seed** includes User Pool **`demo-pool`** (`us-east-1_demopool1`), app client **`demo-client`**, and group **`admin`**.
 
 Inspect-only create/delete in Console (CLI / Terraform for custom pools).
 
@@ -158,5 +158,3 @@ endpoints {
 ```
 
 ## Related
-
-- Backlog:

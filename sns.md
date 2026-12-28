@@ -84,4 +84,4 @@ simulith verify sns --filter topic      # prefix filter
 
 ## Matrix
 
-See [compatibility-matrix.md](compatibility-matrix.md) · Backlog:
+See [compatibility-matrix.md](compatibility-matrix.md)

@@ -72,7 +72,7 @@ variable "secret_password" {
 variable "shared_infrastructure_account_id" {
   type        = string
   description = "The AWS account id for shared_infrastructure account."
-  default     = "421800335080"
+  default     = "123456789012"
 }
 
 variable "account_id" {
@@ -87,7 +87,7 @@ variable "algorithm" {
 
 variable "api_key" {
   type    = string
-  default = "LOYALTY"
+  default = "DEMO"
 }
 
 variable "domain" {

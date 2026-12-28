@@ -1,4 +1,4 @@
-# User table — same shape as production dynamodb/ root and single-root twin
+# User table — same shape as the single-root twin
 # runtime/examples/terraform/dynamodb/user-table/
 resource "aws_dynamodb_table" "user" {
   name         = local.table_name
@@ -11,26 +11,26 @@ resource "aws_dynamodb_table" "user" {
   }
 
   attribute {
-    name = "programId"
+    name = "groupId"
     type = "S"
   }
 
   attribute {
-    name = "typeNumber"
+    name = "memberNumber"
     type = "S"
   }
 
   global_secondary_index {
-    name            = "programId-cognito_sub-index"
-    hash_key        = "programId"
+    name            = "groupId-cognito_sub-index"
+    hash_key        = "groupId"
     range_key       = "cognito_sub"
     projection_type = "ALL"
   }
 
   global_secondary_index {
-    name            = "programId-typeNumber-index"
-    hash_key        = "programId"
-    range_key       = "typeNumber"
+    name            = "groupId-memberNumber-index"
+    hash_key        = "groupId"
+    range_key       = "memberNumber"
     projection_type = "ALL"
   }
 

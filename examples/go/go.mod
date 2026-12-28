@@ -1,4 +1,4 @@
-module github.com/simulith/runtime/examples/go
+module github.com/simulith/simulith/runtime/examples/go
 
 go 1.24
 

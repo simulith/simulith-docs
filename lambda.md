@@ -348,7 +348,7 @@ Default values: region `us-east-1`, accountId `000000000000`.
 | `Handler` | yes | — | e.g. `index.handler` |
 | `Role` | yes | — | Any ARN string accepted |
 | `Code.ZipFile` | yes | — | Base64-encoded zip; `Code.S3Bucket/S3Key` not supported |
-| `Timeout` | no | `3` | Seconds; used by  (invoke) |
+| `Timeout` | no | `3` | Seconds; used by (invoke) |
 | `MemorySize` | no | `128` | MB |
 | `Environment.Variables` | no | `{}` | Injected into subprocess on invoke |
 | `Layers` | no | `[]` | Layer version ARNs; merged into invoke workspace |
@@ -366,7 +366,7 @@ Default values: region `us-east-1`, accountId `000000000000`.
 - **Runtime validation** — Simulith accepts any runtime string. AWS enforces a specific list.
 - **Zip size limits** — no limit enforced in this version. AWS limits 50 MB compressed / 250 MB uncompressed.
 - **ListFunctions pagination** — `Marker` / `MaxItems` query params are ignored; all functions are returned.
-- **Tags, aliases, versions** — not implemented.
+- **Tags, aliases, versions** — not implemented (layers **are** implemented).
 - **Concurrency** — not applicable for local development.
 
 ## Compatibility matrix row

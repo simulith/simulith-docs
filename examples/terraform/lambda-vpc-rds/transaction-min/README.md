@@ -40,4 +40,4 @@ Expect `{"connected":true,"endpoint":"127.0.0.1:..."}`.
 terraform destroy -parallelism=1 -auto-approve
 ```
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module lambda-transaction-min --managed`

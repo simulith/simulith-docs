@@ -1,6 +1,6 @@
 # SES — Simulith
 
-Local Amazon Simple Email Service (Classic) emulation with **outbox capture** (no SMTP). .
+Local Amazon Simple Email Service (Classic) emulation with **outbox capture** (no SMTP).
 
 ## Overview
 
@@ -42,7 +42,7 @@ Inspect-only create/delete (CLI / Terraform for identities and templates).
 
 ## Default seed (`demo@simulith.local` / `demo-template`)
 
-After `simulith seed` or Console **Seed demo data**, identity **`demo@simulith.local`**, template **`demo-template`**, and one sample outbox message are loaded. . Fixture format: [seed.md](seed.md).
+After `simulith seed` or Console **Seed demo data**, identity **`demo@simulith.local`**, template **`demo-template`**, and one sample outbox message are loaded. Fixture format: [seed.md](seed.md).
 
 ## Limits
 
@@ -98,4 +98,3 @@ endpoints {
 
 - [console.md](console.md) — SES panel
 - [admin-api.md](admin-api.md) — outbox peek
-- Backlog:

@@ -1,6 +1,6 @@
 # CloudWatch Logs — Simulith
 
-Local AWS CloudWatch **Logs** emulation for development and testing.
+Local AWS CloudWatch **Logs** emulation for development and testing (includes Logs Insights subset).
 
 ## Overview
 
@@ -67,7 +67,7 @@ Example: `parse @message /level=(?<level>\w+)/ | filter level = 'ERROR' | fields
 
 | Area | Notes |
 | --- | --- |
-| Logs Insights (full CWLI) | Partial — pipe parser + /392/397/399 subset; not full AWS grammar |
+| Logs Insights (full CWLI) | Partial — pipe parser + subset; not full AWS grammar |
 | CloudWatch Metrics | Available — see [cloudwatch-metrics.md](cloudwatch-metrics.md) |
 | Alarms | Partial — see [cloudwatch-alarms.md](cloudwatch-alarms.md) |
 | Dashboards | Partial — see [cloudwatch-dashboards.md](cloudwatch-dashboards.md) |
@@ -84,7 +84,7 @@ Open **CloudWatch → Logs** in the local Console ([console.md](console.md)) —
 
 ## Seed
 
-Default **Seed** includes log group **`/aws/lambda/demo-fn`** with a sample stream and three events (`hello from seed` in the middle line). . See [seed.md](seed.md).
+Default **Seed** includes log group **`/aws/lambda/demo-fn`** with a sample stream and three events (`hello from seed` in the middle line). See [seed.md](seed.md).
 
 ## Verify
 

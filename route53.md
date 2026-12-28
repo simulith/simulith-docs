@@ -55,8 +55,6 @@ provider "aws" {
 
 ## Backlog
 
-See .
-
 ## Seed
 
 Default fixture includes hosted zone **`demo.simulith.local`** with **`www`** A → `127.0.0.1` and **`cdn`** CNAME → `www.demo.simulith.local`. See [seed.md](seed.md).

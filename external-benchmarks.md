@@ -14,7 +14,7 @@ A failure is a compatibility signal. The runner does not skip a red test and doe
 
 The catalog is `runtime/benchmarks/external/catalog.json`. Each entry stores a full commit SHA, not a branch. These releases still install on Python 3.8 and 3.12, and their clients follow `AWS_ENDPOINT_URL` (PynamoDB uses `PYNAMODB_INTEGRATION_TEST_DDB_URL`).
 
-`s3transfer` cleanup calls ListObjects (v1). That listing reuses the ListObjectsV2 key order, with `marker` / `NextMarker`. `delimiter` is not applied. PynamoDB history and probe notes: `runtime/benchmarks/per-service/dynamodb/FINDINGS.md`.
+`s3transfer` cleanup calls ListObjects (v1). That listing reuses the ListObjectsV2 key order, with `marker` / `NextMarker`. `delimiter` is not applied. PynamoDB history and probe notes: `runtime/benchmarks/per-service/dynamodb/FINDINGS.md` (promoted the full integration test into all DynamoDB pins).
 
 ## Run locally
 

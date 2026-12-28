@@ -13,9 +13,9 @@ use_simulith_endpoint = false
 use_remote_state      = false
 aws_region            = "us-east-1"
 
-account_id = "421800335080"
+account_id = "123456789012"
 algorithm  = "HS512"
-api_key    = "LOYALTY"
+api_key    = "DEMO"
 domain     = "dev.demoapp.example"
 endpoint   = "https://dynamodb.us-east-1.amazonaws.com"
 region     = "us-east-1"

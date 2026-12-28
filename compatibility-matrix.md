@@ -6,7 +6,7 @@ Public reference for **local API support** vs **`simulith verify` coverage** on 
 
 **Important:** **available** means the operation is implemented in the local runtime (often with documented limits — see the service guide). **Verify** means a curated scenario exists in [`simulith verify`](compatibility.md). The depth in aws-parity-overview.md is that coverage. It is derived from the runtime, not from counting these rows. CI runs it as Simulith-only smoke (`--skip-aws`; `verify cost` is always Simulith-only). A verify row is not confirmation that the response matches AWS. Confirmation is a full parity run, recorded in [compatibility.md](compatibility.md). Shipped locally ≠ confirmed against AWS.
 
-Last updated: 2026-12-07..
+Last updated: 2026-12-07 (EC2 Session Manager plugin + verify; CLI example).
 
 ## Summary
 
@@ -14,8 +14,8 @@ Last updated: 2026-12-07..
 | --- | --- |
 | Services in matrix | 24 (DynamoDB, SQS, SSM, S3, Lambda, API Gateway, Secrets Manager, Cognito, SES, SNS, EventBridge, CloudWatch Logs, CloudWatch Metrics, VPC, Auto Scaling (EC2 capacity), RDS, IAM, KMS, Route 53, ACM, CloudFront, CloudFormation, EBS, Cost Explorer estimate) |
 | Operations **available** locally | 262 |
-| Default verify scenarios | DynamoDB 6 (+14 extended), SQS 13, SSM 10, S3 10, Lambda 10, API Gateway 5, Secrets Manager 3, Cognito 5, SES 2, SNS 2, EventBridge 5, CloudWatch Logs 7, CloudWatch Metrics 3, CloudWatch Dashboards 3, RDS 2, VPC 5, IAM 5, KMS 2, Route 53 3, ACM 3, CloudFront 5, CloudFormation 3 |
-| DynamoDB extended verify scenarios | 14 (`--filter extended`) |
+| Default verify scenarios | DynamoDB 6 (+16 extended), SQS 13, SSM 10, S3 10, Lambda 10, API Gateway 5, Secrets Manager 3, Cognito 5, SES 2, SNS 2, EventBridge 5, CloudWatch Logs 7, CloudWatch Metrics 3, CloudWatch Dashboards 3, RDS 2, VPC 5, IAM 5, KMS 2, Route 53 3, ACM 3, CloudFront 5, CloudFormation 3 |
+| DynamoDB extended verify scenarios | 16 (`--filter extended`) |
 
 Run verification: [`compatibility.md`](compatibility.md).
 
@@ -45,7 +45,7 @@ On rows marked **available** these three values are the only ones allowed. `runt
 
 ## DynamoDB
 
-Guide: [dynamodb.md](dynamodb.md) · Verify: `simulith verify dynamodb` (7 default + 14 extended)
+Guide: [dynamodb.md](dynamodb.md) · Verify: `simulith verify dynamodb` (7 default + 16 extended)
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@ Guide: [dynamodb.md](dynamodb.md) · Verify: `simulith verify dynamodb` (7 defau
 | Query (base table) | available | yes (`query`); extended (`projection-expression`, `query-scan-1mb-pagination`) | KeyCondition supported subset; 1 MB page cap |
 | Query (GSI / LSI) | available | extended (`query-gsi`) | Requires `IndexName` |
 | Scan | available | yes (`scan`); extended (`projection-expression`, `query-scan-1mb-pagination`, `parallel-scan`) | Parallel `Segment`/`TotalSegments` |
-| UpdateItem | available | yes (`update-item`); extended (`update-expression-add-delete`) | ADD/DELETE on numbers and sets |
+| UpdateItem | available | yes (`update-item`); extended (`update-expression-add-delete`, `update-expression-if-not-exists`, `update-expression-if-not-exists-invalid`) | ADD/DELETE on numbers and sets; `if_not_exists` in SET |
 | DeleteItem | available | yes (`delete-item`) | |
 | DeleteTable | available | extended (`delete-table`) | Also used by verify cleanup |
 | ListTables | available | extended (`list-tables`) | |
@@ -153,7 +153,7 @@ Guide: [s3.md](s3.md) · Verify: `simulith verify s3` (11 scenarios)
 | CompleteMultipartUpload | available | yes (`copy-delete-multipart`) | Assembles parts; multipart ETag |
 | AbortMultipartUpload | available | yes (`copy-delete-multipart`) | Cleans in-progress upload |
 | GetBucketNotificationConfiguration | available | yes (`notifications-list-objects-v1`) | GET `?notification` |
-| PutBucketNotificationConfiguration | available | yes (`notifications-list-objects-v1`) | Lambda + **TopicConfiguration** |
+| PutBucketNotificationConfiguration | available | yes (`notifications-list-objects-v1`) | Lambda + **TopicConfiguration** (SNS Publish on ObjectCreated) |
 | ListObjectsV2 | available | yes (`list-objects-v2-prefix`) | prefix, max-keys, continuation-token |
 | ListObjects | available | yes (`notifications-list-objects-v1`) | v1 `marker` / `NextMarker`; same key order as ListObjectsV2. `delimiter` is not applied |
 | ListObjectVersions | available | yes (`list-object-versions`) | Current objects; last-write-wins (no noncurrent history) |
@@ -180,7 +180,7 @@ Guide: [lambda.md](lambda.md) · Verify: `simulith verify lambda` (10 scenarios)
 | InvokeFunction | available | yes (`invoke-sync-payload`) | Sync subprocess; skips if `node` not on PATH; `java*` uses host `java`; `provided*` runs zip `bootstrap` |
 | UpdateFunctionCode | available | yes (`update-function-code`) | Replaces zip on disk; updates CodeSize / CodeSha256 |
 | UpdateFunctionConfiguration | available | yes (`update-config-layer-catalog`) | Partial JSON patch: Environment, Timeout, MemorySize, Handler, Runtime, Role, Description, Layers, **VpcConfig** |
-| CreateEventSourceMapping | available | yes (`esm-sqs-lifecycle`) | SQS (BatchSize ≤10) + DynamoDB stream ARNs |
+| CreateEventSourceMapping | available | yes (`esm-sqs-lifecycle`) | SQS (BatchSize ≤10) + DynamoDB stream ARNs (poller invokes on new stream records) |
 | ListEventSourceMappings | available | yes (`esm-sqs-lifecycle`) | Filter by FunctionName |
 | GetEventSourceMapping | available | yes (`esm-sqs-lifecycle`) | UUID path |
 | DeleteEventSourceMapping | available | yes (`esm-sqs-lifecycle`) | 202 Accepted |
@@ -248,21 +248,21 @@ Guide: [kms.md](kms.md) · Verify: `simulith verify kms`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateKey | available | yes (`cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip`) |  — symmetric CMK |
+| CreateKey | available | yes (`cmk-alias-lifecycle`, `encrypt-decrypt-roundtrip`) | Symmetric CMK |
 | DescribeKey | available | yes (`cmk-alias-lifecycle`) | Key ID, ARN, or alias |
-| GetKeyPolicy | available | yes (`cmk-alias-lifecycle`) | Default policy stub
-| GetKeyRotationStatus | available | yes (`cmk-alias-lifecycle`) | Stored flag
-| EnableKeyRotation / DisableKeyRotation | available | yes (`cmk-alias-lifecycle`) | Rotation metadata
+| GetKeyPolicy | available | yes (`cmk-alias-lifecycle`) | Default policy stub; verified |
+| GetKeyRotationStatus | available | yes (`cmk-alias-lifecycle`) | Stored flag; verified |
+| EnableKeyRotation / DisableKeyRotation | available | yes (`cmk-alias-lifecycle`) | Rotation metadata; verified |
 | CreateAlias | available | yes (`cmk-alias-lifecycle`) | `alias/...` |
-| UpdateAlias | available | yes (`update-alias`) | Repoint an alias at another CMK |
+| UpdateAlias | available | yes (`update-alias`) | Repoint an alias at another CMK (verified) |
 | ListAliases | available | yes (`cmk-alias-lifecycle`) | Optional `KeyId` filter |
 | Encrypt | available | yes (`encrypt-decrypt-roundtrip`) | Mock envelope ciphertext |
 | Decrypt | available | yes (`encrypt-decrypt-roundtrip`) | Round-trip with Encrypt |
-| DeleteAlias | available | yes (`cmk-alias-lifecycle`) | ; sim cleanup in verify  |
-| ScheduleKeyDeletion | available | yes (`cmk-alias-lifecycle`) | ; sim cleanup in verify  |
-| ListResourceTags | available | yes (`cmk-alias-lifecycle`) | ; verify  |
-| TagResource | available | yes (`cmk-alias-lifecycle`) | ; verify  |
-| UntagResource | available | yes (`cmk-alias-lifecycle`) | ; verify  |
+| DeleteAlias | available | yes (`cmk-alias-lifecycle`) | sim cleanup in verified |
+| ScheduleKeyDeletion | available | yes (`cmk-alias-lifecycle`) | sim cleanup in verified |
+| ListResourceTags | available | yes (`cmk-alias-lifecycle`) | verified |
+| TagResource | available | yes (`cmk-alias-lifecycle`) | verified |
+| UntagResource | available | yes (`cmk-alias-lifecycle`) | verified |
 
 ---
 
@@ -272,7 +272,7 @@ Guide: [cognito.md](cognito.md) · Verify: `simulith verify cognito`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateUserPool | available | yes (`user-pool-client-lifecycle`) |  |
+| CreateUserPool | available | yes (`user-pool-client-lifecycle`) | — |
 | DescribeUserPool | available | yes (`user-pool-client-lifecycle`) | |
 | ListUserPools | available | yes (`public-auth-groups-domain`) | |
 | DeleteUserPool | available | yes (`user-pool-client-lifecycle`) | Cascades clients/groups/domain |
@@ -285,7 +285,7 @@ Guide: [cognito.md](cognito.md) · Verify: `simulith verify cognito`
 | CreateGroup / GetGroup / ListGroups / DeleteGroup | available | yes (`public-auth-groups-domain`) | |
 | CreateUserPoolDomain / Describe / Delete | available | yes (`public-auth-groups-domain`) | Metadata only |
 | JWKS GET `/{poolId}/.well-known/jwks.json` | available | yes (`admin-auth-jwks`) | RSA per pool |
-| AdminCreateUser / AdminGetUser | available | yes (`admin-auth-jwks`) |  |
+| AdminCreateUser / AdminGetUser | available | yes (`admin-auth-jwks`) | — |
 | AdminSetUserPassword / AdminConfirmSignUp | available | yes (`admin-auth-jwks`) | AdminSetUserPassword |
 | AdminEnableUser / AdminDisableUser | available | yes (`admin-pool-client-depth`) | |
 | AdminInitiateAuth | available | yes (`admin-auth-jwks`) | ADMIN_USER_PASSWORD_AUTH → RS256 JWT |
@@ -294,9 +294,9 @@ Guide: [cognito.md](cognito.md) · Verify: `simulith verify cognito`
 | ForgotPassword / ConfirmForgotPassword | available | yes (`public-auth-groups-domain`) | In-memory reset codes; code read from SES outbox |
 | ChangePassword | available | yes (`public-auth-groups-domain`) | Access Token + previous/proposed password |
 | SetUserPoolMfaConfig / GetUserPoolMfaConfig | available | yes (`admin-pool-client-depth`) | Metadata; no TOTP challenge |
-| TagResource | available | yes (`user-pool-tags`) | User pool tags; verify  |
-| UntagResource | available | yes (`user-pool-tags`) | User pool tags; verify  |
-| ListTagsForResource | available | yes (`user-pool-tags`) | User pool tags; verify  |
+| TagResource | available | yes (`user-pool-tags`) | User pool tags; verified |
+| UntagResource | available | yes (`user-pool-tags`) | User pool tags; verified |
+| ListTagsForResource | available | yes (`user-pool-tags`) | User pool tags; verified |
 | AddCustomAttributes | available | yes (`admin-pool-client-depth`) | Custom schema merge |
 | ListUsers | available | yes (`admin-pool-client-depth`) | PreSignUp trigger pagination |
 
@@ -321,11 +321,11 @@ Guide: [sns.md](sns.md) · Verify: `simulith verify sns`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateTopic | available | yes (`topic-publish-lifecycle`) | Standard and FIFO |
+| CreateTopic | available | yes (`topic-publish-lifecycle`) | Standard and FIFO (`.fifo` + `FifoTopic=true`) |
 | DeleteTopic | available | yes (`topic-publish-lifecycle`) | Removes topic, subscriptions, and stored messages |
 | ListTopics | available | yes (`topic-publish-lifecycle`) | |
 | GetTopicAttributes | available | yes (`topic-publish-lifecycle`) | TopicArn, Owner, FifoTopic, ContentBasedDeduplication |
-| SetTopicAttributes | available | yes (`set-topic-display-name`) | DisplayName persists |
+| SetTopicAttributes | available | yes (`set-topic-display-name`) | DisplayName persists (verified) |
 | Publish | available | yes (`topic-publish-lifecycle`, `subscribe-sqs-fanout`) | Fan-out; FIFO group id + dedup. Filter policy applies on dispatch |
 | GetSubscriptionAttributes | available | yes (`subscribe-sqs-fanout` in `simulith verify sns`) | PendingConfirmation false for sqs/lambda |
 | Subscribe | available | yes (`subscribe-sqs-fanout`) | Protocols `lambda`, `sqs`. FilterPolicy exact string match |
@@ -346,10 +346,10 @@ Guide: [eventbridge.md](eventbridge.md) · Verify: `simulith verify eventbridge`
 | EnableRule / DisableRule | available | yes (`rule-target-lifecycle`) | |
 | PutTargets / RemoveTargets / ListTargetsByRule | available | yes (`rule-target-lifecycle`) | Lambda ARN targets |
 | Schedule → Lambda Invoke | available | yes (`schedule-lambda-invoke`) | `rate(...)`; `cron(...)` ≈ 1m; needs `node` |
-| PutEvents (default + custom bus) | available | yes (`custom-bus-lifecycle`) | ,  |
-| CreateEventBus / DeleteEventBus / DescribeEventBus / ListEventBuses | available | yes (`custom-bus-lifecycle`) |  |
-| CreateArchive / DescribeArchive / ListArchives / UpdateArchive / DeleteArchive | available | yes (`archive-replay-lifecycle`) | PutEvents capture;  |
-| StartReplay / DescribeReplay / ListReplays / CancelReplay | available | yes (`archive-replay-lifecycle`) | Destination bus required;  |
+| PutEvents (default + custom bus) | available | yes (`custom-bus-lifecycle`) | — |
+| CreateEventBus / DeleteEventBus / DescribeEventBus / ListEventBuses | available | yes (`custom-bus-lifecycle`) | — |
+| CreateArchive / DescribeArchive / ListArchives / UpdateArchive / DeleteArchive | available | yes (`archive-replay-lifecycle`) | PutEvents capture |
+| StartReplay / DescribeReplay / ListReplays / CancelReplay | available | yes (`archive-replay-lifecycle`) | Destination bus required |
 
 ---
 
@@ -359,12 +359,12 @@ Guide: [cloudwatch.md](cloudwatch.md) · Verify: `simulith verify cloudwatch`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateLogGroup / DeleteLogGroup / DescribeLogGroups | available | yes (`log-group-lifecycle`) |  |
-| CreateLogStream / DeleteLogStream / DescribeLogStreams | available | yes (`put-log-events`) | DeleteLogStream  |
+| CreateLogGroup / DeleteLogGroup / DescribeLogGroups | available | yes (`log-group-lifecycle`) | — |
+| CreateLogStream / DeleteLogStream / DescribeLogStreams | available | yes (`put-log-events`) | DeleteLogStream |
 | PutLogEvents | available | yes (`put-log-events`) | Sequence token after first batch |
-| GetLogEvents | available | yes (`get-log-events`) |  |
-| FilterLogEvents | available | yes (`filter-log-events`) | ; simple text filter |
-| StartQuery / GetQueryResults / StopQuery | available | yes (`logs-insights`, `logs-insights-depth`, `logs-insights-parse`, `logs-insights-bin`, `logs-insights-pipeline`) | ; CWLI subset |
+| GetLogEvents | available | yes (`get-log-events`) | — |
+| FilterLogEvents | available | yes (`filter-log-events`) | simple text filter |
+| StartQuery / GetQueryResults / StopQuery | available | yes (`logs-insights`, `logs-insights-depth`, `logs-insights-parse`, `logs-insights-bin`, `logs-insights-pipeline`) | CWLI subset |
 
 ---
 
@@ -374,14 +374,14 @@ Guide: [cloudwatch-metrics.md](cloudwatch-metrics.md) · Verify: `simulith verif
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| PutMetricData | available | yes (`put-list-metrics`) |  |
+| PutMetricData | available | yes (`put-list-metrics`) | — |
 | ListMetrics | available | yes (`put-list-metrics`) | |
 | GetMetricStatistics | available | yes (`get-metric-statistics`) | |
-| GetMetricData | available | yes (`get-metric-data`) | ; MetricDataQueries + MetricStat |
-| PutDashboard | available | yes (`put-get-dashboard`) | ; see [cloudwatch-dashboards.md](cloudwatch-dashboards.md) |
-| GetDashboard | available | yes (`put-get-dashboard`) |  |
-| ListDashboards | available | yes (`list-dashboards`) |  |
-| DeleteDashboards | available | yes (`delete-dashboards`) |  |
+| GetMetricData | available | yes (`get-metric-data`) | MetricDataQueries + MetricStat |
+| PutDashboard | available | yes (`put-get-dashboard`) | see [cloudwatch-dashboards.md](cloudwatch-dashboards.md) |
+| GetDashboard | available | yes (`put-get-dashboard`) | — |
+| ListDashboards | available | yes (`list-dashboards`) | — |
+| DeleteDashboards | available | yes (`delete-dashboards`) | — |
 | Alarms | partial | see [cloudwatch-alarms.md](cloudwatch-alarms.md) (`put-describe-alarms`, `delete-alarms`, `alarm-evaluation`, `alarm-eval-depth`) |  remainder |
 
 ---
@@ -392,14 +392,14 @@ Guide: [vpc.md](vpc.md) (networking) · EC2 compute / sidecar / launch templates
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateVpc / DescribeVpcs / DeleteVpc | available | yes (`vpc-subnet-sg-lifecycle`) |  |
+| CreateVpc / DescribeVpcs / DeleteVpc | available | yes (`vpc-subnet-sg-lifecycle`) | — |
 | CreateSubnet / DescribeSubnets / DeleteSubnet | available | yes (`vpc-subnet-sg-lifecycle`) | |
 | CreateSecurityGroup + ingress/egress | available | yes (`vpc-subnet-sg-lifecycle`) | DeleteSecurityGroup: `DescribeNetworkInterfaces` empty stub |
 | IGW / route tables / gateway endpoints | available | yes (`igw-route-table-gateway-endpoint` in `simulith verify vpc`) | Metadata routing |
 | Interface VPC endpoints | available | yes (`interface-vpc-endpoint-lifecycle`) | Stub ENI + DNS metadata; no PrivateLink data plane |
 | NAT Gateway + Elastic IP | available | yes (`nat-gateway-lifecycle`) | Stub ENI + documentation-range public IP; no NAT/IGW packet path |
 | Network ACLs | available | yes (`network-acl-lifecycle`) | Default + custom NACL metadata; rules are not enforced on packets |
-| Lambda VpcConfig | available | yes (`lambda-vpc-proxy-reachability`) | ; invoke scenario in verify vpc |
+| Lambda VpcConfig | available | yes (`lambda-vpc-proxy-reachability`) | invoke scenario in verify vpc |
 | DescribeAvailabilityZones / DescribeInstances | available | yes (`describe-availability-zones`, `instance-metadata-lifecycle`) | EC2 compute metadata; `simulith verify ec2` |
 | RunInstances / TerminateInstances | available | yes (`instance-metadata-lifecycle`, `instance-ssh-sidecar` when Docker present) | Docker SSH sidecar on host; key pairs + user-data |
 | ImportKeyPair / DescribeKeyPairs / DeleteKeyPair | available | yes (`ec2-keypair-lifecycle` in `simulith verify ec2`) | SQLite `ec2_key_pairs`; injected into SSH sidecar |
@@ -438,15 +438,15 @@ Guide: [rds.md](rds.md) · Verify: `simulith verify rds`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateDBSubnetGroup / Describe / Modify / Delete | available | yes (`db-instance-lifecycle`, `db-proxy-tcp-connect`) | ,  |
+| CreateDBSubnetGroup / Describe / Modify / Delete | available | yes (`db-instance-lifecycle`, `db-proxy-tcp-connect`) | — |
 | CreateDBParameterGroup / Describe / Delete | available | yes (`db-instance-lifecycle`) | Metadata stub |
-| ModifyDBParameterGroup / DescribeDBParameters | available | yes (`db-instance-lifecycle`) | User params persisted; not applied to sidecar; verify  |
-| ModifyDBInstance | available | yes (`db-instance-lifecycle`) | Backup/maintenance/deletion-protection metadata; verify  |
+| ModifyDBParameterGroup / DescribeDBParameters | available | yes (`db-instance-lifecycle`) | User params persisted; not applied to sidecar; verified |
+| ModifyDBInstance | available | yes (`db-instance-lifecycle`) | Backup/maintenance/deletion-protection metadata; verified |
 | CreateDBInstance / Describe / Delete | available | yes (`db-instance-lifecycle`, `db-proxy-tcp-connect`) | Postgres 15 Docker sidecar |
-| CreateDBProxy / Describe / Delete | available | yes (`db-proxy-tcp-connect`) |  |
-| ModifyDBProxy | available | yes (`db-proxy-tcp-connect`) | Idle/debug metadata; verify  |
+| CreateDBProxy / Describe / Delete | available | yes (`db-proxy-tcp-connect`) | — |
+| ModifyDBProxy | available | yes (`db-proxy-tcp-connect`) | Idle/debug metadata; verified |
 | RegisterDBProxyTargets / DescribeDBProxyTargets / DeregisterDBProxyTargets | available | yes (`db-proxy-tcp-connect`) | TCP relay to instance |
-| ModifyDBProxyTargetGroup / DescribeDBProxyTargetGroups | available | yes (`db-proxy-tcp-connect`) | Pool config persisted; verify  |
+| ModifyDBProxyTargetGroup / DescribeDBProxyTargetGroups | available | yes (`db-proxy-tcp-connect`) | Pool config persisted; verified |
 
 ---
 
@@ -456,13 +456,13 @@ Guide: [iam.md](iam.md) · Verify: `simulith verify iam`
 
 | Operation | API status | Verify | Notes |
 | --- | --- | --- | --- |
-| CreateRole / GetRole / UpdateRole / DeleteRole | available | yes (`rds-proxy-role-lifecycle`, `missing-role`) |  /  · UpdateRole MaxSessionDuration · ListInstanceProfilesForRole empty stub · DeleteRole conflicts on inline policies |
-| TagRole / ListRoleTags / UntagRole | available | yes (`role-tags-lifecycle`) |  /  — Terraform `aws_iam_role` tags; verify  |
-| TagPolicy / ListPolicyTags / UntagPolicy | available | yes (`policy-tags-lifecycle`) |  /  — Terraform `aws_iam_policy` tags; verify  |
+| CreateRole / GetRole / UpdateRole / DeleteRole | available | yes (`rds-proxy-role-lifecycle`, `missing-role`) | UpdateRole MaxSessionDuration · ListInstanceProfilesForRole empty stub · DeleteRole conflicts on inline policies |
+| TagRole / ListRoleTags / UntagRole | available | yes (`role-tags-lifecycle`) | Terraform `aws_iam_role` tags; verified |
+| TagPolicy / ListPolicyTags / UntagPolicy | available | yes (`policy-tags-lifecycle`) | Terraform `aws_iam_policy` tags; verified |
 | CreatePolicy / GetPolicy / DeletePolicy | available | yes (`rds-proxy-role-lifecycle`, `managed-policy-get`) | Managed policy subset · GetPolicyVersion / ListPolicyVersions stub |
 | AttachRolePolicy / DetachRolePolicy / ListAttachedRolePolicies | available | yes (`rds-proxy-role-lifecycle`) | RDS Proxy role attach |
 | PutRolePolicy / GetRolePolicy / DeleteRolePolicy | available | yes (`role-inline-policy`) | Inline role policies · ListRolePolicies returns stored names |
-| ListRoles | available | yes (`list-roles-after-create`) | PathPrefix / Marker pagination; verify  |
+| ListRoles | available | yes (`list-roles-after-create`) | PathPrefix / Marker pagination; verified |
 
 ---
 
@@ -513,7 +513,7 @@ Guide: [cloudfront.md](cloudfront.md) · Verify: `simulith verify cloudfront`
 | DeleteOriginAccessControl | available | yes (`distribution-config-update-delete`) | Terraform destroy |
 | ListCachePolicies | available | yes (`managed-cache-policies`) | AWS managed catalog |
 | GetCachePolicy | available | yes (`managed-cache-policies`) | AWS managed catalog |
-| TagResource | available | yes (`distribution-tags`) | Distribution tags; verify  |
+| TagResource | available | yes (`distribution-tags`) | Distribution tags; verified |
 
 ---
 
@@ -537,7 +537,7 @@ Supported CFN resource types: Lambda, IAM (`AWS::IAM::Role` and `AWS::IAM::Polic
 
 ## Cost Explorer (local estimate)
 
-Guide: [cost-explorer.md](cost-explorer.md) · Verify: `simulith verify cost`
+Guide: [cost-explorer.md](cost-explorer.md) · Verify: `simulith verify cost` (always Simulith-only)
 
 > Not real AWS Billing. Reference prices for developer education.
 
@@ -555,7 +555,7 @@ Quick reference — full runbook in [compatibility.md](compatibility.md).
 
 | Service | Default scenarios | Extended (DynamoDB only) |
 | --- | --- | --- |
-| DynamoDB | `create-describe-table`, `put-get-item`, `query`, `scan`, `update-item`, `delete-item`, `missing-table` | `list-tables`, `delete-table`, `query-gsi`, `conditional-put`, `update-table`, `table-tags`, `batch-write-item`, `batch-get-item`, `transact-write-get-items`, `projection-expression`, `update-expression-add-delete`, `query-scan-1mb-pagination`, `parallel-scan`, `streams` |
+| DynamoDB | `create-describe-table`, `put-get-item`, `query`, `scan`, `update-item`, `delete-item`, `missing-table` | `list-tables`, `delete-table`, `query-gsi`, `conditional-put`, `update-table`, `table-tags`, `batch-write-item`, `batch-get-item`, `transact-write-get-items`, `projection-expression`, `update-expression-add-delete`, `update-expression-if-not-exists`, `update-expression-if-not-exists-invalid`, `query-scan-1mb-pagination`, `parallel-scan`, `streams` |
 | SQS | `create-get-queue-url`, `send-receive-delete`, `get-queue-attributes`, `list-queues`, `delete-queue`, `set-queue-attributes`, `send-message-batch`, `delete-message-batch`, `purge-queue`, `change-message-visibility`, `fifo-send-receive-dedup`, `dlq-redrive`, `queue-tags`, `missing-queue` | — |
 | SSM | `put-get-parameter`, `put-overwrite`, `get-parameters-batch`, `get-parameters-by-path`, `delete-parameter`, `delete-parameters`, `describe-parameters`, `secure-string`, `parameter-tags`, `parameter-tier`, `missing-parameter` | — |
 | S3 | `create-list-delete-bucket`, `put-get-object`, `head-object`, `delete-object`, `list-objects-v2-prefix`, `object-round-trip`, `bucket-state-config`, `list-object-versions`, `copy-delete-multipart`, `notifications-list-objects-v1`, `missing-bucket` | — |
@@ -615,4 +615,3 @@ simulith verify cost
 - [compatibility.md](compatibility.md) — running verify and reports
 - [quickstart.md](quickstart.md) — onboarding
 - [README.md](README.md) — doc index
-- Product backlog:

@@ -25,4 +25,4 @@ terraform destroy -parallelism=1
 
 **Green path E2E (web/CDN subset):** S3 bucket + object → OAC → distribution → Route 53 zone + `cdn` CNAME. For ACM viewer cert + alias, use [`web-prod-min/`](../web-prod-min/).
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module cloudfront-cdn-min --managed`

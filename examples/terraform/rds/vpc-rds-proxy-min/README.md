@@ -41,6 +41,6 @@ psql "postgresql://demoapp:local-dev-password@$(terraform output -raw rds_proxy_
 terraform destroy -parallelism=1 -auto-approve
 ```
 
-Automated smoke: `maintainer workflow (private monorepo)`
+Automated smoke: `node runtime/scripts/run-terraform-examples-smoke.mjs --module rds-vpc-rds-proxy-min --managed`
 
 Lambda probe: [`../../lambda-vpc-rds/transaction-min/`](../../lambda-vpc-rds/transaction-min/).

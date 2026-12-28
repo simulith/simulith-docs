@@ -1,9 +1,9 @@
-# Tabla user: datos de usuarios sincronizados desde Cognito.
-# PK: cognito_sub (UUID de Cognito). GSI: consultar usuarios por programa.
-# NO almacenar: password, tokens.
+# User table: user records synced from Cognito.
+# PK: cognito_sub (Cognito user UUID). GSIs: look up users by group.
+# Do NOT store passwords or tokens.
 #
-# Mismo módulo en Simulith (use_simulith_endpoint=true) y AWS (false).
-# Local dev: environment=dev → PITR y deletion protection off (terraform destroy OK).
+# Same module on Simulith (use_simulith_endpoint=true) and AWS (false).
+# Local dev: environment=dev turns PITR and deletion protection off (terraform destroy works).
 resource "aws_dynamodb_table" "user" {
   name         = local.table_name
   billing_mode = "PAY_PER_REQUEST"
@@ -15,26 +15,26 @@ resource "aws_dynamodb_table" "user" {
   }
 
   attribute {
-    name = "programId"
+    name = "groupId"
     type = "S"
   }
 
   attribute {
-    name = "typeNumber"
+    name = "memberNumber"
     type = "S"
   }
 
   global_secondary_index {
-    name            = "programId-cognito_sub-index"
-    hash_key        = "programId"
+    name            = "groupId-cognito_sub-index"
+    hash_key        = "groupId"
     range_key       = "cognito_sub"
     projection_type = "ALL"
   }
 
   global_secondary_index {
-    name            = "programId-typeNumber-index"
-    hash_key        = "programId"
-    range_key       = "typeNumber"
+    name            = "groupId-memberNumber-index"
+    hash_key        = "groupId"
+    range_key       = "memberNumber"
     projection_type = "ALL"
   }
 
