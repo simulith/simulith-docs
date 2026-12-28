@@ -49,7 +49,7 @@ State persists in SQLite. Developer commands: seed, reset, snapshot — see [per
 | Path | You need |
 | --- | --- |
 | **Docker** (recommended) | Docker Desktop or Engine |
-| **Native (from source)** | Go 1.25+ ([go.dev/dl](https://go.dev/dl/)) and a monorepo checkout — see [Appendix: native](#appendix-native-from-source) |
+| **Native (from source)** | Go 1.25+ ([go.dev/dl](https://go.dev/dl/)) and a clone of [simulith/simulith](https://github.com/simulith/simulith) — see [Appendix: native](#appendix-native-from-source) |
 
 For the **smoke test** below:
 
@@ -255,15 +255,16 @@ Container-specific config: [docker.md](docker.md).
 
 ## Appendix: native from source
 
-For **Simulith contributors** building from the monorepo (`runtime/` module):
+For **contributors** building from the public repository ([simulith/simulith](https://github.com/simulith/simulith), Apache-2.0 — see [LICENSE](https://github.com/simulith/simulith/blob/main/LICENSE) and [CONTRIBUTING](https://github.com/simulith/simulith/blob/main/CONTRIBUTING.md)):
 
 ```bash
-cd runtime
+git clone https://github.com/simulith/simulith.git
+cd simulith/runtime
 go run ./cmd/simulith seed    # server must be stopped
 go run ./cmd/simulith start
 ```
 
-Workshop Compose (build from repo): `docker compose -f docker-compose.all-in-one.yml up --build` — see [console.md](console.md).
+Workshop Compose (build from a clone): `docker compose -f docker-compose.all-in-one.yml up --build` — see [console.md](console.md).
 
 ---
 

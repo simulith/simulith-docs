@@ -2,6 +2,8 @@
 
 You started Simulith with Docker — **what next?** This guide is the **second step** after [quickstart](quickstart.md) and [docker](docker.md): how to work with all **twenty-four** shipped service areas locally (DynamoDB through Cost Explorer estimate — full list in the [compatibility matrix](compatibility-matrix.md)), and how that compares to real AWS.
 
+Simulith is **open source** ([simulith/simulith](https://github.com/simulith/simulith), Apache-2.0). For bugs and small fixes, use [GitHub Issues](https://github.com/simulith/simulith/issues); see [CONTRIBUTING.md](https://github.com/simulith/simulith/blob/main/CONTRIBUTING.md) before opening a pull request. There is no guaranteed response time.
+
 > **Installation:** not covered here — see [quickstart](quickstart.md) or [Docker Hub overviews](https://hub.docker.com/r/simulith/simulith).
 
 ---
